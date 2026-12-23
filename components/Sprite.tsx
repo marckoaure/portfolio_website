@@ -8,6 +8,8 @@ const SIZE: Record<string, [number, number]> = {
   "icon-pc": [54, 46],
   "pc-flower-shop-bot": [18, 18],
   "pc-do-app": [18, 18],
+  "pc-resume": [16, 18],
+  "pc-start": [14, 14],
 };
 
 export default function Sprite({ name }: { name: string }) {

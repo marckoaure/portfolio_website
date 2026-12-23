@@ -9,6 +9,8 @@ import Experience from "@/components/Experience";
 import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 import BumpMe from "@/components/BumpMe";
+import Bag from "@/components/Bag";
+import OreBand from "@/components/OreBand";
 import Footer from "@/components/Footer";
 import { profile } from "@/data/profile";
 
@@ -47,13 +49,20 @@ export default function Home() {
         <Workbench />
         <div className="top-fade" aria-hidden />
         <About />
+        <OreBand depth={0} />
         <Experience />
+        <OreBand depth={1} />
         <Skills />
+        <OreBand depth={2} />
         <ProjectList />
+        <OreBand depth={3} />
         <Contact />
+        <OreBand depth={4} />
         <BumpMe />
+        <OreBand depth={5} />
       </main>
       <Footer />
+      <Bag />
     </>
   );
 }

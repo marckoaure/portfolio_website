@@ -65,7 +65,9 @@ Jersey 10 for the name, headings, project names and buttons. It has one weight, 
 - Tag: dark box with a yellow edge, name in pixel type, one line in Geist.
 - Rows: sprite, name, one line, ruled with 2 px lines. No floating cards.
 - Pictures: 4 px frame, caption under it that says what it is.
-- PC window: orange title bar, cream body, hard shadow.
+- The PC: a desktop from the 1990s. Icons on the left, grey raised keys, blue title bar on the window in front, grey on the others, taskbar with Start. Programs open out of their icon in a few steps.
+- Rock seams: between sections, six of them, darker and richer with depth: copper, iron, gold, emerald, ruby, diamond. They replace divider lines. A block breaks in one hit, ore in two or three.
+- Bag: bottom left, appears with the first ore.
 
 ## Motion
 
@@ -73,6 +75,8 @@ Jersey 10 for the name, headings, project names and buttons. It has one weight, 
 - The camera moves in a frame loop, not a CSS transition, so pixels stay sharp.
 - Small life in the scene: blink, wave, torches, printer, clouds. All CSS, stopped by reduced motion.
 - On wide screens a small climber goes down a rope as you read.
+- Mining: cracks, a short knock, chips that fall, the ore flies to the bag. Ore glints now and then.
+- Bump Me: a web drops straight down from the top and pulls the clip up. The hand comes down from the same place, waves from the wrist three times and leaves. The forearm hardly moves and always leans the same way as the hand.
 - The music player page keeps the 3D teardown that follows the scroll.
 - Reduced motion: links open straight away, the player jumps between still states, the hand is skipped.
 
@@ -81,5 +85,6 @@ Jersey 10 for the name, headings, project names and buttons. It has one weight, 
 - Do label renders as renders and concepts as concepts.
 - Do say what Gianne did on team projects.
 - Do keep a thing's page honest about what is not finished.
+- Don't hide anything important behind the mining: it is a toy.
 - Don't show a number without a source.
 - Don't scale sprites with smoothing.

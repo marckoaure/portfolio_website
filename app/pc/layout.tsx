@@ -1,20 +1,7 @@
-import Link from "next/link";
-import PcIcons from "@/components/PcIcons";
+import PcDesktop from "@/components/PcDesktop";
 
-// The inside of the retro PC: icons on the left, one open window.
+// The inside of the retro PC. The desktop stays; the address says which
+// program is in front.
 export default function PcLayout({ children }: LayoutProps<"/pc">) {
-  return (
-    <div className="pc">
-      <header className="pc-bar pixel">
-        <span>gianne-pc</span>
-        <Link href="/" className="pc-off">
-          Leave the PC
-        </Link>
-      </header>
-      <div className="pc-desk">
-        <PcIcons />
-        <main id="main">{children}</main>
-      </div>
-    </div>
-  );
+  return <PcDesktop>{children}</PcDesktop>;
 }

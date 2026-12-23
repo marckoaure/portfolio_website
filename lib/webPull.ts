@@ -1,5 +1,6 @@
-// The end of the handshake. A web shoots in from outside the screen, sticks to
-// the clip and yanks it away. Only then does a gloved hand come up and wave.
+// The end of the handshake. A web drops straight down from above the screen,
+// sticks to the clip and yanks it up. Only then does a gloved hand reach down
+// from the same place and wave bye.
 //
 // The hand is a Blender render played as a video (public/hand/wave.mp4: the
 // colour on top, its matte below). The web is drawn here, on a 2D canvas.
@@ -82,11 +83,11 @@ export function startPull(o: {
   web.height = vh * dpr;
   const g = web.getContext("2d");
 
-  // Where the shot comes from: above the screen, off to the right.
-  const from: Point = { x: Math.min(vw + 60, origin.x + Math.max(150, vw * 0.24)), y: -90 };
-  // The net sticks to the face of the clip around this point (clip coordinates, from its top centre).
-  const heart: Point = { x: w * 0.13, y: h * 0.27 };
+    // The net sticks to the face of the clip around this point (clip coordinates, from its top centre).
+  const heart: Point = { x: 0, y: h * 0.3 };
   const aim: Point = { x: origin.x + heart.x, y: origin.y + heart.y };
+  // The shot comes from straight above it, out of sight. The hand comes from there too.
+  const from: Point = { x: aim.x, y: -90 };
   const dir = Math.atan2(from.y - aim.y, from.x - aim.x);
 
   // Threads of the net, all around the hit point, longer away from the shooter.
@@ -117,7 +118,7 @@ export function startPull(o: {
         s.struck = true; // the hit pushes it back and turns it a little
         s.vx = -ux * 150;
         s.vy = -uy * 150;
-        s.w = 0.5;
+        s.w = 0.16;
       }
       if (s.t < T.yank) {
         // a short dip away from the shooter just before the pull
@@ -126,11 +127,11 @@ export function startPull(o: {
         s.vy += (-420 * (s.y + uy * dip) - 24 * s.vy) * dt;
         s.w += (-120 * s.a - 10 * s.w) * dt;
       } else {
-        // pulled along the line, harder and harder; the top corner leads
+        // pulled along the line, harder and harder; with a slight sway
         const p = 2600 + 26000 * (s.t - T.yank);
         s.vx += ux * p * dt;
         s.vy += uy * p * dt;
-        s.w += (30 * (0.34 - s.a) - 4 * s.w) * dt;
+        s.w += (30 * (0.05 - s.a) - 4 * s.w) * dt;
       }
       s.x += s.vx * dt;
       s.y += s.vy * dt;
@@ -265,7 +266,7 @@ export function startPull(o: {
     if (!paint) return;
     const size = Math.round(clamp(Math.min(vh * 0.74, vw * 1.15), 300, 680));
     hand.width = hand.height = Math.min(900, Math.round(size * dpr));
-    Object.assign(hand.style, { left: `${Math.round((vw - size) / 2)}px`, bottom: "0", width: `${size}px`, height: `${size}px`, display: "block" });
+    Object.assign(hand.style, { left: `${Math.round((vw - size) / 2)}px`, top: "0", width: `${size}px`, height: `${size}px`, display: "block" });
     if (exact) {
       const next = () => {
         if (over) return;

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import PcWindow from "@/components/PcWindow";
 import { software } from "@/data/projects";
 import { pageMeta } from "@/lib/pageMeta";
 
@@ -15,7 +14,6 @@ export async function generateMetadata({ params }: PageProps<"/pc/[slug]">): Pro
 
 export default async function PcProject({ params }: PageProps<"/pc/[slug]">) {
   const { slug } = await params;
-  const project = software.find((p) => p.slug === slug);
-  if (!project) notFound();
-  return <PcWindow project={project} />;
+  if (!software.some((p) => p.slug === slug)) notFound();
+  return null; // the layout opens the window
 }

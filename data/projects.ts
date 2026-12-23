@@ -184,7 +184,7 @@ export const software: Software[] = [
     short: "The workshop you just walked through",
     year: "2026",
     role: "Designer and developer",
-    text: "A pixel workshop with real links on the bench, and a 3D model of my music player that comes apart as you scroll. Every pixel of the workshop comes from a Python script.",
+    text: "A pixel workshop with real links on the bench, ore to mine on the way down, and a 3D model of my music player that comes apart as you scroll. Every pixel of the workshop comes from a Python script.",
     tools: ["Next.js", "React", "TypeScript", "Three.js", "Python"],
   },
 ];
