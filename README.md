@@ -35,7 +35,7 @@ Then open <http://localhost:3000>. No environment variables are needed.
 ## How the special parts work
 
 - **Music player** (`components/player/`): the model is built in code from the measurements of the real parts. Only the printed case is a mesh (`public/player/case.json`). `scene.js` has one pose per scroll step.
-- **Bump Me** (`components/Handshake.tsx`, `lib/webPull.ts`): the hand is a Blender render played as a video, colour on top and transparency mask below. The web and the clip are drawn from the time of the hand video, so they stay in step.
+- **Bump Me** (`components/Handshake.tsx`, `lib/webPull.ts`): the hand is a Blender render played as a video, colour on top and transparency mask below. The web is drawn on a canvas and pulls the clip away before the hand appears.
 - Visitors who prefer reduced motion get the same content without the animation.
 
 ## Credits

@@ -116,9 +116,9 @@ export default function Handshake() {
                 </div>
               </div>
             </div>
-            <canvas ref={hand} aria-hidden className="pointer-events-none fixed top-0 hidden" />
+            <canvas ref={hand} aria-hidden className="pointer-events-none fixed hidden" />
             <canvas ref={web} aria-hidden className="pointer-events-none fixed inset-0 h-full w-full" />
-            <video ref={handVideo} src="/hand/hand.mp4" muted playsInline preload="auto" aria-hidden tabIndex={-1} className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0" />
+            <video ref={handVideo} src="/hand/wave.mp4" muted playsInline preload="auto" aria-hidden tabIndex={-1} className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0" />
             <button type="button" onClick={(e) => { e.stopPropagation(); close(); }} className="btn fixed right-4 top-4 border-[#989ea4] bg-[#121416] text-[#ecedee]">
               Close
             </button>
