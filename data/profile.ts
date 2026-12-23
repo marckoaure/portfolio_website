@@ -12,13 +12,14 @@ export const profile = {
 
   // Shown in the hero + browser tab
   role: "Computer Engineering Student",
-  tagline: "Building intelligent systems across software, hardware & AI.",
+  tagline: "I build embedded devices and the web apps around them.",
 
   availableForWork: true,
 
-  // About section bio (first person). Typed out on hover in the About section.
+  // About section, first person. One string per paragraph.
   bio: [
-    "I am currently a 4th year Computer Engineering student at Cavite State University - Main (Indang) Campus, who wants to take record and have something to look back of how much things I did on creating both software and hardware projects. This will serve as a record book of my work, experiences, projects, and ultimately my overall progress as I explore and venture more about the things that my course does.",
+    "I'm a 4th year Computer Engineering student at Cavite State University. I like building the whole thing: the circuit, the firmware, the 3D printed case and the web app that goes with it.",
+    "Right now I'm finishing an ESP32 music player and rebuilding a self-balancing robot. I also built a student information system with my internship team and an inquiry bot for a flower shop.",
   ],
 
   location: "Tagaytay City, Cavite, Philippines",
@@ -26,70 +27,44 @@ export const profile = {
   timezone: "Asia/Manila",
 
   email: "marckoaure@gmail.com",
-  phone: "09542853459",
 
   github: "https://github.com/marckoaure",
   linkedin: "https://www.linkedin.com/in/aure-gianne-marcko-g-280123297/",
   facebook: "https://www.facebook.com/giannemarcko.aure/",
 
-  // Put the file in /public and this button will download it
+  // Files in /public
   resume: "/resume.pdf",
   headshot: "/headshot.png",
-
-  // About-section animated counters
-  stats: [
-    { label: "Projects", value: 4, suffix: "" },
-    { label: "Technologies", value: 15, suffix: "+" },
-    { label: "Years Coding", value: 3, suffix: "" },
-  ],
 };
 
-// Grouped skills for the Tech Stack section.
-// Each item can optionally carry a URL (renders an external-link arrow).
-export const techStack: {
-  group: string;
-  items: { name: string; url?: string }[];
-}[] = [
+// Tools, grouped. Rule: list a tool only if a project on this page used it.
+export const skills: { group: string; items: { name: string; where: string }[] }[] = [
   {
-    group: "Languages & Tools",
+    group: "Hardware",
     items: [
-      { name: "Python", url: "https://www.python.org/" },
-      { name: "PHP", url: "https://www.php.net/" },
-      { name: "JavaScript", url: "https://developer.mozilla.org/docs/Web/JavaScript" },
-      { name: "HTML / CSS", url: "https://developer.mozilla.org/docs/Web/HTML" },
-      { name: "Verilog" },
-      { name: "MySQL", url: "https://www.mysql.com/" },
-      { name: "Git / GitHub", url: "https://github.com/" },
-      { name: "Microsoft Office" },
+      { name: "ESP32 and Arduino, C++", where: "music player, robot" },
+      { name: "PCB design in EasyEDA", where: "music player" },
+      { name: "CAD and 3D printing", where: "player case, robot frame, tool holders" },
+      { name: "Sensors, I2C, SPI, I2S", where: "music player, robot" },
+      { name: "PID control", where: "robot" },
     ],
   },
   {
-    group: "Frameworks & Libraries",
+    group: "Web",
     items: [
-      { name: "Laravel", url: "https://laravel.com/" },
-      { name: "Flask", url: "https://flask.palletsprojects.com/" },
-      { name: "TensorFlow / Keras", url: "https://www.tensorflow.org/" },
-      { name: "OpenCV", url: "https://opencv.org/" },
+      { name: "Laravel and PHP", where: "ASIS" },
+      { name: "MySQL and PostgreSQL", where: "ASIS, inquiry bot" },
+      { name: "Node.js", where: "inquiry bot" },
+      { name: "JavaScript and TypeScript", where: "Skadis Planner, this site" },
+      { name: "Next.js, React, Three.js", where: "this site" },
     ],
   },
   {
-    group: "Core Competencies",
+    group: "Data and AI",
     items: [
-      { name: "Full-Stack Web Development" },
-      { name: "Database Management" },
-      { name: "Deep Learning" },
-      { name: "Digital Logic Design" },
-      { name: "Embedded Systems" },
-      { name: "Data Analytics" },
-    ],
-  },
-  {
-    group: "Currently Learning",
-    items: [
-      { name: "TypeScript", url: "https://www.typescriptlang.org/" },
-      { name: "React", url: "https://react.dev/" },
-      { name: "Next.js", url: "https://nextjs.org/" },
-      { name: "Tailwind CSS", url: "https://tailwindcss.com/" },
+      { name: "Python", where: "ASIS records, CAD scripts" },
+      { name: "Language model APIs", where: "inquiry bot" },
+      { name: "Data analytics", where: "Google certificates" },
     ],
   },
 ];
@@ -99,27 +74,22 @@ export const experience: {
   role: string;
   company: string;
   period: string;
-  hours?: string;
   points: string[];
 }[] = [
   {
     role: "Software Development Intern",
     company: "Algorithmics Learning Hub",
-    period: "June – July 2026",
-    hours: "240 hours",
+    period: "June to July 2026, 240 hours",
     points: [
-      "Developed the Algorithmics Student Information System (ASIS), a Laravel and MySQL web application, as part of a five-member team to digitize the center's manual enrollment and student-record operations.",
-      "Taught Python, Scratch, and robotics (UARO, AIKIRO, Robokit) classes to students aged 10-18 after passing the in-house assistant-teacher certification exam.",
-      "Maintained IT operations through hardware troubleshooting, equipment inventory, and document processing, while supporting front-desk and marketing tasks.",
+      "Built the center's student information system (ASIS) in Laravel and MySQL with a team of five.",
+      "Taught Python, Scratch and robotics to students aged 10 to 18, after passing the in-house assistant-teacher exam.",
+      "Fixed hardware, tracked equipment and helped at the front desk.",
     ],
   },
   {
     role: "Crew Member",
     company: "McDonald's Philippines",
-    period: "August 2025 – March 2026",
-    points: [
-      "Coordinated with a team of 8-10 crew members to fulfill high-volume customer orders during peak service hours, consistently meeting store speed-of-service targets.",
-      "Adapted efficiently across multiple stations (lobby, kitchen, and maintenance), demonstrating flexibility and the ability to perform under pressure.",
-    ],
+    period: "August 2025 to March 2026",
+    points: ["Worked lobby, kitchen and maintenance stations in a crew of 8 to 10."],
   },
 ];

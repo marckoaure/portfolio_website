@@ -1,12 +1,13 @@
-import IntroProvider from "@/components/IntroProvider";
+import AnchorScroll from "@/components/AnchorScroll";
 import SideNav from "@/components/SideNav";
 import MobileNav from "@/components/MobileNav";
-import ScrollProgress from "@/components/ScrollProgress";
+import PlayerStory from "@/components/PlayerStory";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
+import PlayerSteps from "@/components/PlayerSteps";
 import Projects from "@/components/Projects";
+import About from "@/components/About";
 import Experience from "@/components/Experience";
-import TechStack from "@/components/TechStack";
+import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 import BumpMe from "@/components/BumpMe";
 import Footer from "@/components/Footer";
@@ -37,24 +38,25 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <IntroProvider>
-      <ScrollProgress />
+    <>
+      <AnchorScroll />
       <SideNav />
       <MobileNav />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <main id="main" className="flex-1">
-        <Hero />
-        <About />
+        <PlayerStory>
+          <Hero />
+          <PlayerSteps />
+        </PlayerStory>
+        <div className="top-fade" aria-hidden />
         <Projects />
+        <About />
         <Experience />
-        <TechStack />
+        <Skills />
         <Contact />
         <BumpMe />
       </main>
       <Footer />
-    </IntroProvider>
+    </>
   );
 }

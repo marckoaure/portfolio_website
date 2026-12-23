@@ -7,7 +7,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useReducedMotion } from "motion/react";
 import ThemeToggle from "./ThemeToggle";
 
 type Theme = "dark" | "light";
@@ -22,11 +21,8 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 
-// The background + blade colors used to paint the slash while LEAVING a theme.
-const LEAVING: Record<Theme, { bg: string; blade: string }> = {
-  dark: { bg: "#0a0a0a", blade: "#ffffff" },
-  light: { bg: "#fafafa", blade: "#141414" },
-};
+// The page colour of each theme: the wipe is painted in the colour we leave.
+const PAGE: Record<Theme, string> = { dark: "#121416", light: "#f7f8f8" };
 
 // The <html data-theme> attribute is the single source of truth: the no-flash
 // script in layout.tsx sets it before React loads, and applyTheme writes to it.
@@ -50,8 +46,7 @@ export default function ThemeProvider({
   children: React.ReactNode;
 }) {
   const theme = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
-  const [slash, setSlash] = useState<{ bg: string; blade: string } | null>(null);
-  const reduce = useReducedMotion();
+  const [wipe, setWipe] = useState<string | null>(null);
 
   const applyTheme = useCallback((next: Theme) => {
     document.documentElement.dataset.theme = next;
@@ -64,55 +59,31 @@ export default function ThemeProvider({
   const toggle = useCallback(() => {
     const next: Theme = theme === "dark" ? "light" : "dark";
 
-    // Reduced motion (or SSR fallback): switch instantly, no slash.
-    if (reduce) {
+    // Reduced motion: switch instantly, no wipe.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       applyTheme(next);
       return;
     }
 
-    // 1. paint the slash panel as the theme we're leaving
-    setSlash(LEAVING[theme]);
+    // 1. cover the page in the colour of the theme we're leaving
+    setWipe(PAGE[theme]);
     // 2. flip the real theme on the next frame, hidden under the panel
     requestAnimationFrame(() => applyTheme(next));
-    // 3. remove the overlay once the blade has swept across
-    window.setTimeout(() => setSlash(null), 650);
-  }, [theme, reduce, applyTheme]);
+    // 3. remove the cover once it has peeled away
+    window.setTimeout(() => setWipe(null), 600);
+  }, [theme, applyTheme]);
 
   return (
     <ThemeContext.Provider value={{ theme, toggle }}>
       {children}
       <ThemeToggle />
 
-      {slash && (
+      {wipe && (
         <div
-          className="pointer-events-none fixed inset-0 z-[90] overflow-hidden"
-          style={
-            {
-              "--slash-bg": slash.bg,
-              "--slash-blade": slash.blade,
-            } as React.CSSProperties
-          }
-        >
-          {/* the old-theme panel peeling away diagonally */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background: "var(--slash-bg)",
-              animation:
-                "sword-panel 600ms cubic-bezier(0.77, 0, 0.175, 1) forwards",
-            }}
-          />
-          {/* the bright blade leading the peel */}
-          <div
-            className="absolute -top-[20%] left-0 h-[140%] w-[6px]"
-            style={{
-              background: "var(--slash-blade)",
-              boxShadow: "0 0 40px 8px var(--slash-blade)",
-              animation:
-                "sword-blade 600ms cubic-bezier(0.77, 0, 0.175, 1) forwards",
-            }}
-          />
-        </div>
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-[90]"
+          style={{ background: wipe, animation: "theme-wipe 550ms var(--ease-in-out) forwards" }}
+        />
       )}
     </ThemeContext.Provider>
   );

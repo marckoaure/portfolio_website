@@ -1,66 +1,107 @@
 // -----------------------------------------------------------------------------
-// PROJECTS
-// To add a new project: copy one block, paste it at the TOP of the array,
-// bump the `num`, and fill in the fields. That's the whole workflow.
-// Leave `live` / `github` / `image` out (or as undefined) if you don't have
-// them yet — the UI handles missing ones gracefully.
+// PROJECTS, best first. The music player is not here: it has its own section
+// at the top of the page (data/player.ts).
+//
+// To add one: copy a block and fill it in.
+//  - With `images`, it becomes a big picture row. Put the files in
+//    /public/projects and give their real width and height.
+//  - Without `images`, it is a text row in the list below. Never an empty box.
+//  - Pictures of other people's systems need the owner's OK first.
 // -----------------------------------------------------------------------------
 
+export type ProjectImage = {
+  src: string;
+  alt: string;
+  caption: string; // say what it is: photo, 3D render, screenshot, sample data
+  width: number;
+  height: number;
+};
+
 export type Project = {
-  num: string; // e.g. "01"
-  year: string; // e.g. "2025"
   title: string;
-  role?: string; // your role on the project
-  desc: string; // one to two sentences
-  tech: string[]; // tags
-  live?: string; // live/demo URL
-  github?: string; // repo URL
-  image?: string; // /screenshots/foo.png (in /public)
+  year: string;
+  status?: string; // "Rebuilding", "Concept"... leave out when it is simply done
+  role: string;
+  text: string;
+  tools: string[];
+  images?: ProjectImage[];
+  link?: { label: string; href: string };
 };
 
 export const projects: Project[] = [
   {
-    num: "01",
+    title: "Self-balancing robot",
+    year: "2024, rebuilding now",
+    role: "Project lead, programmer and builder",
+    text: "A two-wheeled robot that keeps itself upright. The first version ran in 2024 with a team. I'm now rebuilding it alone, with a frame I designed in CAD and printed, and a control loop that also watches wheel speed.",
+    tools: ["Arduino, C++", "PID control", "MPU6050", "CAD", "3D printing"],
+    images: [
+      {
+        src: "/projects/robot-v2.webp",
+        alt: "3D render of a two-wheeled robot: a white printed frame with crossed side braces, yellow wheels, a battery pack on top and the electronics between two floors.",
+        caption: "Version 2, 3D render. The frame is printed and fits.",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/projects/robot-v1.webp",
+        alt: "Photo of the first robot on a crowded workbench: two yellow wheels, a foam board top and loose jumper wires.",
+        caption: "Version 1, 2024",
+        width: 1500,
+        height: 841,
+      },
+    ],
+  },
+  {
+    title: "Pegboard tool holders and planner",
     year: "2026",
-    title: "Algorithmics Student Information System (ASIS)",
-    role: "Full-Stack Developer & System Management Lead",
-    desc: "A Laravel and MySQL web system that replaced manual enrollment and record-keeping, featuring role-based admin and teacher dashboards with clickable stat cards linked to filtered student records. Built the System Management module (user management, activity-log audit trail, and record archive/restore) and automated encoding of 2024-2026 student records with a Python script.",
-    tech: ["Laravel", "PHP", "MySQL", "Python"],
-    live: undefined,
-    github: undefined,
-    image: undefined,
+    role: "Designer and maker",
+    text: "Thirteen light tool holders for a printed pegboard, each drawn around the tool it holds. For the board itself I made a small web tool: lay out the pieces on a wall, and it counts the connectors and print plates you need.",
+    tools: ["CAD in Python", "3D printing", "JavaScript", "SVG"],
+    images: [
+      {
+        src: "/projects/skadis-holders.webp",
+        alt: "3D render of a white pegboard with printed holders for a multimeter, pliers, glue and other bench tools.",
+        caption: "The holders, 3D render. The tools are simple stand-ins.",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/projects/skadis-planner.webp",
+        alt: "Screenshot of the planner: a 680 by 520 mm pegboard made of 20 pieces, with a list of board sizes and colours beside it.",
+        caption: "The planner, in the browser",
+        width: 1440,
+        height: 900,
+      },
+    ],
   },
   {
-    num: "02",
+    title: "Student information system (ASIS)",
+    year: "2026",
+    role: "Full-stack developer, team of five",
+    text: "Student records at a learning center were hard to find, duplicated or missing. We replaced the manual process with a web system. I built System Management: users, archive and restore, and activity logs.",
+    tools: ["Laravel", "PHP", "MySQL", "Python"],
+  },
+  {
+    title: "Inquiry bot for a flower shop",
+    year: "2026",
+    role: "Solo developer",
+    text: "Answers common questions in Messenger, in English and Tagalog, and alerts the owner when a customer wants to pay or asks something new.",
+    tools: ["Node.js", "PostgreSQL", "Language model API"],
+  },
+  {
+    title: "Pi-Tech roadside camera",
     year: "2025",
-    title: "Pi-Tech Smart CCTV System",
-    role: "Founder, Lead Researcher & Systems Architect",
-    desc: "An AI-powered road-incident detection and emergency-response system for the Philippines. Designed the full system blueprint — hardware integration, solar power, and real-time computer-vision pipelines for autonomous emergency dispatch.",
-    tech: ["Python", "TensorFlow / Keras", "OpenCV", "Embedded / Hardware"],
-    live: undefined,
-    github: undefined,
-    image: undefined,
+    status: "Concept",
+    role: "Lead researcher and systems designer, team of two",
+    text: "A design for a solar-powered camera that spots crashes and alerts emergency responders, with a sample portal where agencies ask for footage. It was not built as a working device.",
+    tools: ["System design", "Computer vision research"],
   },
   {
-    num: "03",
+    title: "DO: Get the Stuff Done",
     year: "2024",
-    title: "Self-Balancing Robot",
-    role: "Project Lead, Programmer & Hardware Builder",
-    desc: "Designed and built a two-wheeled self-balancing robot from the ground up. Handled embedded programming and physical assembly, tuning PID control to hold stable equilibrium under varied load.",
-    tech: ["Embedded C / Python", "PID Control", "Hardware"],
-    live: undefined,
-    github: undefined,
-    image: undefined,
-  },
-  {
-    num: "04",
-    year: "2024",
-    title: "DO: Get the Stuff Done — Mobile App",
-    role: "Co-Developer",
-    desc: "A productivity mobile app for planning and tracking daily tasks. Contributed core feature coding and kept functionality consistent across modules.",
-    tech: ["Mobile", "React Native"],
-    live: undefined,
-    github: undefined,
-    image: undefined,
+    role: "Co-developer",
+    text: "A to-do app that colors each task by how close its deadline is.",
+    tools: ["Python"],
   },
 ];

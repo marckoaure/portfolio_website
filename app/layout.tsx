@@ -1,28 +1,21 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
 import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
 import { profile } from "@/data/profile";
 
-// Runs before the page paints: if the visitor previously chose light mode,
-// set it now so there's no flash of the wrong theme on load. It also marks
-// the page when this tab already watched the intro, so CSS can hide the
-// preloader before React starts (see `html[data-intro]` in globals.css).
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.dataset.theme='light';}}catch(e){}try{if(sessionStorage.getItem('introSeen')==='1'){document.documentElement.dataset.intro='seen';}}catch(e){}})();`;
+// Runs before the page paints: if the visitor chose light mode before, set it
+// now so the wrong theme never flashes.
+const themeScript = `(function(){try{if(localStorage.getItem('theme')==='light'){document.documentElement.dataset.theme='light';}}catch(e){}})();`;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const title = `${profile.firstName} ${profile.lastName} — ${profile.role}`;
+const title = `${profile.firstName} ${profile.lastName}, embedded and web developer`;
 const description =
-  "Portfolio of Gianne Marcko G. Aure, a BS Computer Engineering student at Cavite State University. Projects in AI, embedded systems, and software.";
+  "Computer Engineering student in Cavite, Philippines. I build embedded devices and the web apps around them: a music player, a self-balancing robot, web systems.";
 
 export const metadata: Metadata = {
   // Lets Next turn relative URLs (like the generated OG image) into absolute ones.
@@ -42,15 +35,18 @@ export const metadata: Metadata = {
     title,
     description,
   },
+  alternates: { canonical: "/" },
   robots: { index: true, follow: true },
 };
+
+export const viewport: Viewport = { themeColor: "#121416", colorScheme: "dark light" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-fg">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
