@@ -32,7 +32,7 @@ export type Hardware = Base & {
   images: ProjectImage[];
 };
 
-export type Software = Base & { text: string; image?: ProjectImage };
+export type Software = Base & { text: string; images?: ProjectImage[] };
 
 export const hardware: Hardware[] = [
   {
@@ -139,6 +139,36 @@ export const software: Software[] = [
     role: "Full-stack developer, team of five",
     text: "Student records at a learning center were hard to find, duplicated or missing. We replaced the manual process with a web system. I built System Management: users, archive and restore, and activity logs.",
     tools: ["Laravel", "PHP", "MySQL", "Python"],
+    images: [
+      {
+        src: "/projects/asis-dashboard.webp",
+        alt: "The dashboard: cards that count active, on hold, graduated and withdrawn students, today's classes, and a list of students on hold.",
+        caption: "The dashboard. Sample data.",
+        width: 1904,
+        height: 899,
+      },
+      {
+        src: "/projects/asis-user-management.webp",
+        alt: "The user management table: usernames, full names, roles, emails and contact numbers, with view and delete buttons.",
+        caption: "User management, my part. Sample data.",
+        width: 1904,
+        height: 924,
+      },
+      {
+        src: "/projects/asis-archive.webp",
+        alt: "The archive table: archived teachers, students and files, each with a restore button.",
+        caption: "Archive and restore, my part. Sample data.",
+        width: 1904,
+        height: 877,
+      },
+      {
+        src: "/projects/asis-activity-logs.webp",
+        alt: "The activity log: date, user, action and details for each login, archive and restore.",
+        caption: "Activity logs, my part. Sample data.",
+        width: 1904,
+        height: 880,
+      },
+    ],
   },
   {
     slug: "flower-shop-bot",
@@ -157,7 +187,7 @@ export const software: Software[] = [
     role: "Designer and developer",
     text: "Lay out the pieces on a wall, and it counts the connectors and print plates you need. I made it to plan my own board.",
     tools: ["JavaScript", "SVG"],
-    image: hardware[2].images[1],
+    images: [hardware[2].images[1]],
   },
   {
     slug: "do-app",
@@ -167,6 +197,22 @@ export const software: Software[] = [
     role: "Co-developer",
     text: "A to-do app that colors each task by how close its deadline is.",
     tools: ["Python"],
+    images: [
+      {
+        src: "/projects/do-app-tasks.webp",
+        alt: "The task list: red, yellow and green bars show how close each deadline is, and finished tasks are crossed out.",
+        caption: "Red is due today, green can wait",
+        width: 771,
+        height: 606,
+      },
+      {
+        src: "/projects/do-app-new-task.webp",
+        alt: "The box for a new task, with a name and a deadline.",
+        caption: "Adding a task",
+        width: 772,
+        height: 605,
+      },
+    ],
   },
   {
     slug: "pi-tech",
@@ -177,6 +223,22 @@ export const software: Software[] = [
     role: "Lead researcher and systems designer, team of two",
     text: "A design for a solar-powered camera that spots crashes and alerts emergency responders, with a sample portal where agencies ask for footage. It was not built as a working device.",
     tools: ["System design", "Computer vision research"],
+    images: [
+      {
+        src: "/projects/pitech-portal.webp",
+        alt: "The sample portal: open cases, recent incidents with plates and agencies, and evidence requests to approve or deny.",
+        caption: "The sample portal. All cases are made up.",
+        width: 1904,
+        height: 925,
+      },
+      {
+        src: "/projects/pitech-blueprint.webp",
+        alt: "Blueprint drawing of the camera: a box with two lenses hanging under a tilted solar panel.",
+        caption: "The design, with a 20 W solar panel on top",
+        width: 2100,
+        height: 1020,
+      },
+    ],
   },
   {
     slug: "this-website",
@@ -186,5 +248,14 @@ export const software: Software[] = [
     role: "Designer and developer",
     text: "A pixel workshop with real links on the bench, ore to mine on the way down, and a 3D model of my music player that comes apart as you scroll. Every pixel of the workshop comes from a Python script.",
     tools: ["Next.js", "React", "TypeScript", "Three.js", "Python"],
+    images: [
+      {
+        src: "/projects/this-website.webp",
+        alt: "The front page: a pixel workshop at night with a robot, a music player, a pegboard and a PC on the bench.",
+        caption: "The front page at night",
+        width: 1440,
+        height: 900,
+      },
+    ],
   },
 ];

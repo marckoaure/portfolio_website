@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import Clock from "./Clock";
 import Sprite from "./Sprite";
 import { profile } from "@/data/profile";
-import { software, type Software } from "@/data/projects";
+import { software, type ProjectImage, type Software } from "@/data/projects";
 
 type Win = { slug: string; slot: number; x: number; y: number; small: boolean; full: boolean };
 
@@ -136,7 +136,7 @@ export default function PcDesktop({ children }: { children: ReactNode }) {
 function Program({ win, z, active, change, front, close }: { win: Win; z: number; active: boolean; change: (n: Partial<Win>) => void; front: () => void; close: () => void }) {
   const box = useRef<HTMLElement>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
-  const { title, text, year, role, tools, status, image } = bySlug(win.slug)!;
+  const { title, text, year, role, tools, status, images } = bySlug(win.slug)!;
 
   // Opens out of its icon, in a few steps like an old PC. Focus moves in.
   useEffect(() => {
@@ -210,12 +210,7 @@ function Program({ win, z, active, change, front, close }: { win: Win; z: number
               ),
           )}
         </dl>
-        {image && (
-          <figure>
-            <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes="(min-width: 64rem) 44rem, 100vw" />
-            <figcaption>{image.caption}</figcaption>
-          </figure>
-        )}
+        {images && <Pictures images={images} title={title} />}
       </div>
       <div className="pc-ok pixel">
         <button type="button" className="key" onClick={close}>
@@ -223,5 +218,50 @@ function Program({ win, z, active, change, front, close }: { win: Win; z: number
         </button>
       </div>
     </section>
+  );
+}
+
+// The program's pictures in one strip: swipe it, or use the buttons. Each
+// picture opens at full size in a new tab.
+function Pictures({ images, title }: { images: ProjectImage[]; title: string }) {
+  const strip = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState(0);
+  const ratio = Math.min(...images.map((i) => i.width / i.height)); // the tallest picture sets the frame
+
+  const go = (n: number) => {
+    const el = strip.current;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollTo({ left: n * el.clientWidth, behavior: calm ? "auto" : "smooth" });
+  };
+
+  return (
+    <div className="pc-pics" role="group" aria-label={`Pictures of ${title}`}>
+      <ul ref={strip} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+        {images.map((i) => (
+          <li key={i.src}>
+            <figure>
+              <a href={i.src} target="_blank" rel="noopener" style={{ aspectRatio: ratio }}>
+                <Image src={i.src} alt={i.alt} width={i.width} height={i.height} sizes="(min-width: 64rem) 44rem, 100vw" />
+                <span className="sr-only">Open at full size in a new tab</span>
+              </a>
+              <figcaption>{i.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      {images.length > 1 && (
+        <div className="pc-turn pixel">
+          <button type="button" className="key" aria-disabled={at === 0} onClick={() => go(Math.max(0, at - 1))}>
+            Back
+          </button>
+          <button type="button" className="key" aria-disabled={at === images.length - 1} onClick={() => go(Math.min(images.length - 1, at + 1))}>
+            Next
+          </button>
+          <span aria-live="polite">
+            Picture {at + 1} of {images.length}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
