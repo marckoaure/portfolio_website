@@ -76,7 +76,7 @@ Jersey 10 for the name, headings, project names and buttons. It has one weight, 
 - Small life in the scene: blink, wave, torches, printer, clouds. All CSS, stopped by reduced motion.
 - On wide screens a small climber goes down a rope as you read.
 - Mining: cracks, a short knock, chips that fall, the ore flies to the bag. Ore glints now and then.
-- Bump Me: a web drops straight down from the top and pulls the clip up. The hand comes down from the same place, waves from the wrist three times and leaves. The forearm hardly moves and always leans the same way as the hand.
+- Bump Me: a web drops straight down, grabs the clip by its top edge and pulls it up. The hand peeks in at the top edge of the screen, no further than its cuff, waves from the wrist three times and leaves. The forearm hardly moves and always leans the same way as the hand.
 - The music player page keeps the 3D teardown that follows the scroll.
 - Reduced motion: links open straight away, the player jumps between still states, the hand is skipped.
 

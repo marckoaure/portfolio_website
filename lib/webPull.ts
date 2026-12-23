@@ -83,30 +83,24 @@ export function startPull(o: {
   web.height = vh * dpr;
   const g = web.getContext("2d");
 
-    // The net sticks to the face of the clip around this point (clip coordinates, from its top centre).
-  const heart: Point = { x: 0, y: h * 0.3 };
+    // The web grabs the clip by the middle of its top edge (clip coordinates, from its top centre).
+  const heart: Point = { x: 0, y: 4 };
   const aim: Point = { x: origin.x + heart.x, y: origin.y + heart.y };
   // The shot comes from straight above it, out of sight. The hand comes from there too.
   const from: Point = { x: aim.x, y: -90 };
   const dir = Math.atan2(from.y - aim.y, from.x - aim.x);
 
-  // Threads of the net, all around the hit point, longer away from the shooter.
-  const N = 17;
+  // Threads of the net: a fan that hangs from the top edge, widest along it.
+  const N = 13;
   const spokes = Array.from({ length: N }, (_, i) => {
-    const a = (i / N) * Math.PI * 2 + (rand(i + 1, 12.9898) - 0.5) * 0.24;
-    const away = 0.72 + 0.28 * Math.cos(a - dir - Math.PI);
-    let r = h * (0.33 + rand(i + 1, 78.233) * 0.2) * away;
-    // stay on the clip: a web cannot stick to thin air
-    const x = Math.cos(a), y = Math.sin(a), edge = 5;
-    if (x > 0) r = Math.min(r, (w / 2 - edge - heart.x) / x);
-    if (x < 0) r = Math.min(r, (-w / 2 + edge - heart.x) / x);
-    if (y > 0) r = Math.min(r, (h - edge - heart.y) / y);
-    if (y < 0) r = Math.min(r, (edge - heart.y) / y);
-    return { x: x * r, y: y * r, w: 1.15 + rand(i + 1, 39.42) * 0.8 };
+    const inner = i > 0 && i < N - 1;
+    const a = (i / (N - 1)) * Math.PI + (inner ? (rand(i + 1, 12.9898) - 0.5) * 0.16 : 0);
+    const long = h * (0.2 + 0.13 * Math.abs(Math.cos(a)) + rand(i + 1, 78.233) * 0.07);
+    return { x: Math.cos(a) * long, y: Math.sin(a) * long, w: 1.15 + rand(i + 1, 39.42) * 0.8 };
   });
-  const rings = [0.2, 0.38, 0.57, 0.77, 0.94];
-  // The strand opens into these threads just before the clip, so it holds it by several points.
-  const bridle = [1, 4, 8, 12, 15].map((i) => ({ x: spokes[i].x * 0.6, y: spokes[i].y * 0.6 }));
+  const rings = [0.26, 0.5, 0.74, 0.95];
+  // The strand opens into these threads just above the clip and holds the edge at several points.
+  const bridle = [-0.62, -0.3, 0, 0.3, 0.62].map((k) => ({ x: k * h * 0.33, y: 0 }));
 
   // The clip: a weight on the end of the web.
   const s = { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, t: T.hit, struck: false };
@@ -188,9 +182,9 @@ export function startPull(o: {
     const mid = at(c);
     spokes.forEach((p, i) => stroke(() => { const e = on(i, 1); g.moveTo(mid.x, mid.y); g.lineTo(e.x, e.y); }, p.w, 0.92));
     rings.forEach((f, k) => {
-      for (let i = 0; i < N; i++) {
-        if (k > 2 && rand(i * 7 + k, 23.7) < 0.22) continue; // a few threads never caught
-        const a = on(i, f * (0.95 + rand(i + 1, 3.3 + k) * 0.1)), b = on((i + 1) % N, f * (0.95 + rand(((i + 1) % N) + 1, 3.3 + k) * 0.1));
+      for (let i = 0; i < N - 1; i++) {
+        if (k > 1 && rand(i * 7 + k, 23.7) < 0.22) continue; // a few threads never caught
+        const a = on(i, f * (0.95 + rand(i + 1, 3.3 + k) * 0.1)), b = on(i + 1, f * (0.95 + rand(i + 2, 3.3 + k) * 0.1));
         const m = { x: mix((a.x + b.x) / 2, mid.x, 0.13), y: mix((a.y + b.y) / 2, mid.y, 0.13) };
         stroke(() => { g.moveTo(a.x, a.y); g.quadraticCurveTo(m.x, m.y, b.x, b.y); }, 1.15 - k * 0.07, 0.88 - k * 0.07);
       }
@@ -206,7 +200,7 @@ export function startPull(o: {
   };
 
   const bits = Array.from({ length: 7 }, (_, i) => ({
-    x: aim.x + (rand(i + 1, 91.7) - 0.5) * w * 0.5, y: aim.y + (rand(i + 1, 17.3) - 0.5) * h * 0.5, len: 12 + rand(i + 1, 45.1) * 22,
+    x: aim.x + (rand(i + 1, 91.7) - 0.5) * w * 0.5, y: aim.y + rand(i + 1, 17.3) * h * 0.25, len: 12 + rand(i + 1, 45.1) * 22,
     vx: ux * 120 + (rand(i + 1, 63.2) - 0.5) * 90, vy: uy * 170 - rand(i + 1, 28.4) * 90, a: rand(i + 1, 7.7) * 3, spin: (rand(i + 1, 51.9) - 0.5) * 4,
   }));
 
@@ -227,7 +221,7 @@ export function startPull(o: {
       else {
         const load = clamp((t - T.hit) / (T.tight - T.hit), 0, 1);
         net(1 - (1 - clamp((t - T.hit) / 0.12, 0, 1)) ** 3, load);
-        const c = at(heart), knot = { x: c.x + ux * h * 0.34 * load, y: c.y + uy * h * 0.34 * load };
+        const c = at(heart), knot = { x: c.x + ux * h * 0.2 * load, y: c.y + uy * h * 0.2 * load };
         for (const b of bridle) {
           const e = at({ x: heart.x + b.x, y: heart.y + b.y });
           stroke(() => { g.moveTo(knot.x, knot.y); g.lineTo(e.x, e.y); }, 1.25, 0.9 * load);
@@ -264,9 +258,10 @@ export function startPull(o: {
       if (handVideo.readyState >= 3) paint = handPainter(hand, handVideo);
     } catch {}
     if (!paint) return;
-    const size = Math.round(clamp(Math.min(vh * 0.74, vw * 1.15), 300, 680));
+    // Only the hand shows: the arm stays above the screen, the cuff sits at the top edge.
+    const size = Math.round(clamp(Math.min(vh * 0.66, vw * 1.15), 300, 620));
     hand.width = hand.height = Math.min(900, Math.round(size * dpr));
-    Object.assign(hand.style, { left: `${Math.round((vw - size) / 2)}px`, top: "0", width: `${size}px`, height: `${size}px`, display: "block" });
+    Object.assign(hand.style, { left: `${Math.round((vw - size) / 2)}px`, top: `${Math.round(size * -0.36)}px`, width: `${size}px`, height: `${size}px`, display: "block" });
     if (exact) {
       const next = () => {
         if (over) return;
