@@ -48,7 +48,7 @@ export default function MobileNav() {
                     // after the menu has gone and given the scroll back
                     window.setTimeout(() => scrollToSection(s.id), 40);
                   }}
-                  className="block py-3.5 text-[1.75rem] font-semibold leading-tight tracking-[-0.02em]"
+                  className="block py-3.5 pixel text-[2.25rem]"
                 >
                   {s.label}
                 </a>

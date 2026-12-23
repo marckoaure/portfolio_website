@@ -4,11 +4,10 @@
 // surprise at the end of the page, not a destination.
 export const SECTIONS = [
   { label: "Home", id: "home" },
-  { label: "Music player", id: "player" },
-  { label: "Projects", id: "projects" },
   { label: "About", id: "about" },
   { label: "Experience", id: "experience" },
   { label: "Skills", id: "skills" },
+  { label: "Projects", id: "projects" },
   { label: "Contact", id: "contact" },
 ] as const;
 

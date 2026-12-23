@@ -22,7 +22,7 @@ export function useTheme() {
 }
 
 // The page colour of each theme: the wipe is painted in the colour we leave.
-const PAGE: Record<Theme, string> = { dark: "#121416", light: "#f7f8f8" };
+const PAGE: Record<Theme, string> = { dark: "#14110f", light: "#f1f2ec" };
 
 // The <html data-theme> attribute is the single source of truth: the no-flash
 // script in layout.tsx sets it before React loads, and applyTheme writes to it.

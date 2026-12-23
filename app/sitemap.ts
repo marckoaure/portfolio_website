@@ -1,14 +1,8 @@
 import type { MetadataRoute } from "next";
 import { profile } from "@/data/profile";
+import { hardware, software } from "@/data/projects";
 
-// Single-page site: one URL. Section anchors are not separate pages.
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: profile.siteUrl,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-  ];
+  const paths = ["", ...hardware.map((p) => `/projects/${p.slug}`), "/pc", ...software.map((p) => `/pc/${p.slug}`)];
+  return paths.map((path) => ({ url: `${profile.siteUrl}${path}`, lastModified: new Date(), changeFrequency: "monthly", priority: path ? 0.7 : 1 }));
 }

@@ -3,7 +3,7 @@
 Portfolio of **Gianne Marcko G. Aure**, Computer Engineering student at Cavite State University.
 Live at <https://marckoaure.vercel.app>.
 
-One page. The top is a real-time 3D model of a music player I built: scroll and it comes apart, part by part.
+A pixel workshop. Scroll down to read about me, or click something on the bench: hardware projects open their own page, and the old PC zooms in to my software projects.
 
 ## Stack
 
@@ -26,7 +26,7 @@ Then open <http://localhost:3000>. No environment variables are needed.
 | What | Where |
 |---|---|
 | Name, bio, contact, skills, experience | `data/profile.ts` |
-| Projects | `data/projects.ts`, pictures in `public/projects/` |
+| Projects, hardware and software | `data/projects.ts`, pictures in `public/projects/` |
 | Text of the music player steps | `data/player.ts` |
 | Certificates | `data/certifications.ts`, pictures in `public/certs/` |
 | Resume and headshot | `public/resume.pdf`, `public/headshot.png` |
@@ -34,7 +34,9 @@ Then open <http://localhost:3000>. No environment variables are needed.
 
 ## How the special parts work
 
-- **Music player** (`components/player/`): the model is built in code from the measurements of the real parts. Only the printed case is a mesh (`public/player/case.json`). `scene.js` has one pose per scroll step.
+- **Workbench** (`components/Workbench.tsx`): original pixel art, exported in layers to `public/bench/`, with positions in `lib/bench.json`. Night and day follow the theme. Every item is a normal link; the zoom is an extra.
+- **The PC** (`app/pc/`): each program is its own page, so it can be linked to.
+- **Music player** (`app/projects/music-player/`, `components/player/`): the model is built in code from the measurements of the real parts. Only the printed case is a mesh (`public/player/case.json`). `scene.js` has one pose per scroll step.
 - **Bump Me** (`components/Handshake.tsx`, `lib/webPull.ts`): the hand is a Blender render played as a video, colour on top and transparency mask below. The web is drawn on a canvas and pulls the clip away before the hand appears.
 - Visitors who prefer reduced motion get the same content without the animation.
 

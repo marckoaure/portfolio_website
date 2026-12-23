@@ -1,11 +1,9 @@
 // -----------------------------------------------------------------------------
-// PROJECTS, best first. The music player is not here: it has its own section
-// at the top of the page (data/player.ts).
+// PROJECTS. Hardware sits on the workbench, software lives inside the PC.
 //
-// To add one: copy a block and fill it in.
-//  - With `images`, it becomes a big picture row. Put the files in
-//    /public/projects and give their real width and height.
-//  - Without `images`, it is a text row in the list below. Never an empty box.
+//  - Hardware: page at /projects/<slug>. To put a new thing on the bench,
+//    add it here and draw it in portfolio-pixel/layers.py.
+//  - Software: a window at /pc/<slug>. The icon is /public/bench/pc-<slug>.png.
 //  - Pictures of other people's systems need the owner's OK first.
 // -----------------------------------------------------------------------------
 
@@ -17,24 +15,62 @@ export type ProjectImage = {
   height: number;
 };
 
-export type Project = {
+type Base = {
+  slug: string;
   title: string;
+  short: string; // one line, for the workbench tag and the project list
   year: string;
   status?: string; // "Rebuilding", "Concept"... leave out when it is simply done
   role: string;
-  text: string;
   tools: string[];
-  images?: ProjectImage[];
-  link?: { label: string; href: string };
 };
 
-export const projects: Project[] = [
+export type Hardware = Base & {
+  icon: "player" | "robot" | "pegboard"; // the sprite on the bench
+  text: string;
+  parts: { title: string; text: string }[];
+  images: ProjectImage[];
+};
+
+export type Software = Base & { text: string; image?: ProjectImage };
+
+export const hardware: Hardware[] = [
   {
+    slug: "music-player",
+    icon: "player",
+    title: "MU-CK music player",
+    short: "An ESP32 player I designed and built",
+    year: "2026",
+    role: "Designer and maker: case, circuit board, firmware",
+    tools: ["ESP32, C++", "EasyEDA", "CAD", "3D printing"],
+    text: "A pocket music player: my own case, circuit board and firmware.",
+    parts: [], // this page has its own 3D story: data/player.ts
+    images: [],
+  },
+  {
+    slug: "self-balancing-robot",
+    icon: "robot",
     title: "Self-balancing robot",
+    short: "Two wheels, and it has to stay upright",
     year: "2024, rebuilding now",
+    status: "Rebuilding",
     role: "Project lead, programmer and builder",
-    text: "A two-wheeled robot that keeps itself upright. The first version ran in 2024 with a team. I'm now rebuilding it alone, with a frame I designed in CAD and printed, and a control loop that also watches wheel speed.",
     tools: ["Arduino, C++", "PID control", "MPU6050", "CAD", "3D printing"],
+    text: "A two-wheeled robot that keeps itself upright. The first version ran in 2024 with a team. Now I'm rebuilding it alone.",
+    parts: [
+      {
+        title: "What version 1 taught me",
+        text: "The motor driver lost about 2 volts as heat, the small geared motors were weak, and their current spikes kept resetting the controller.",
+      },
+      {
+        title: "Version 2 starts with the frame",
+        text: "Two printed floors, 80 mm apart, held by crossed side braces. I cut each side from 19.9 g to 11.5 g and kept the same screws and holes. The whole frame is printed, and everything fits.",
+      },
+      {
+        title: "Where it is now",
+        text: "The new control program also watches wheel speed. It is written but has not run on the new robot yet. Next is assembly, then tuning on the real thing.",
+      },
+    ],
     images: [
       {
         src: "/projects/robot-v2.webp",
@@ -53,11 +89,28 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "Pegboard tool holders and planner",
+    slug: "tool-holders",
+    icon: "pegboard",
+    title: "Pegboard tool holders",
+    short: "Thirteen holders, drawn around my tools",
     year: "2026",
     role: "Designer and maker",
-    text: "Thirteen light tool holders for a printed pegboard, each drawn around the tool it holds. For the board itself I made a small web tool: lay out the pieces on a wall, and it counts the connectors and print plates you need.",
     tools: ["CAD in Python", "3D printing", "JavaScript", "SVG"],
+    text: "Thirteen light tool holders for a printed pegboard, each drawn around the tool it holds.",
+    parts: [
+      {
+        title: "Shaped by the tool",
+        text: "A cradle for the multimeter, a rack for pliers, a ring for the glue gun. The battery holder has closed ends, so no tool can touch the terminals.",
+      },
+      {
+        title: "One small clip for all of them",
+        text: "Every holder hangs on the same printed clip. I printed the clip in three sizes and kept the one with 0.20 mm of play: it goes in by hand and does not rattle.",
+      },
+      {
+        title: "Then a tool to plan the board",
+        text: "The board is 680 by 520 mm, made of 20 printed pieces. I made a small web planner for it: lay out the pieces on a wall, and it counts the connectors and print plates you need.",
+      },
+    ],
     images: [
       {
         src: "/projects/skadis-holders.webp",
@@ -75,22 +128,50 @@ export const projects: Project[] = [
       },
     ],
   },
+];
+
+export const software: Software[] = [
   {
-    title: "Student information system (ASIS)",
+    slug: "asis",
+    title: "Student information system",
+    short: "ASIS, a web system for a learning center",
     year: "2026",
     role: "Full-stack developer, team of five",
     text: "Student records at a learning center were hard to find, duplicated or missing. We replaced the manual process with a web system. I built System Management: users, archive and restore, and activity logs.",
     tools: ["Laravel", "PHP", "MySQL", "Python"],
   },
   {
-    title: "Inquiry bot for a flower shop",
+    slug: "flower-shop-bot",
+    title: "Flower shop bot",
+    short: "Answers customers in English and Tagalog",
     year: "2026",
     role: "Solo developer",
     text: "Answers common questions in Messenger, in English and Tagalog, and alerts the owner when a customer wants to pay or asks something new.",
     tools: ["Node.js", "PostgreSQL", "Language model API"],
   },
   {
+    slug: "pegboard-planner",
+    title: "Pegboard planner",
+    short: "Lays out a printed pegboard and counts the parts",
+    year: "2026",
+    role: "Designer and developer",
+    text: "Lay out the pieces on a wall, and it counts the connectors and print plates you need. I made it to plan my own board.",
+    tools: ["JavaScript", "SVG"],
+    image: hardware[2].images[1],
+  },
+  {
+    slug: "do-app",
+    title: "DO: Get the Stuff Done",
+    short: "A to-do app that shows how close a deadline is",
+    year: "2024",
+    role: "Co-developer",
+    text: "A to-do app that colors each task by how close its deadline is.",
+    tools: ["Python"],
+  },
+  {
+    slug: "pi-tech",
     title: "Pi-Tech roadside camera",
+    short: "A design for a camera that spots crashes",
     year: "2025",
     status: "Concept",
     role: "Lead researcher and systems designer, team of two",
@@ -98,10 +179,12 @@ export const projects: Project[] = [
     tools: ["System design", "Computer vision research"],
   },
   {
-    title: "DO: Get the Stuff Done",
-    year: "2024",
-    role: "Co-developer",
-    text: "A to-do app that colors each task by how close its deadline is.",
-    tools: ["Python"],
+    slug: "this-website",
+    title: "This website",
+    short: "The workshop you just walked through",
+    year: "2026",
+    role: "Designer and developer",
+    text: "A pixel workshop with real links on the bench, and a 3D model of my music player that comes apart as you scroll. Every pixel of the workshop comes from a Python script.",
+    tools: ["Next.js", "React", "TypeScript", "Three.js", "Python"],
   },
 ];

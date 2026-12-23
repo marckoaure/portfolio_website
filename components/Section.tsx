@@ -17,7 +17,7 @@ export default function Section({
   return (
     <section id={id} className={`shell border-t border-line ${roomy ? "py-24 sm:py-32" : "py-20 sm:py-24"}`}>
       <div className="inner">
-        <h2 className="text-[1.875rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[2.75rem]">{title}</h2>
+        <h2 className="pixel text-[2.75rem] sm:text-[4rem]">{title}</h2>
         {children}
       </div>
     </section>

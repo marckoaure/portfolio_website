@@ -1,10 +1,9 @@
 import AnchorScroll from "@/components/AnchorScroll";
 import SideNav from "@/components/SideNav";
 import MobileNav from "@/components/MobileNav";
-import PlayerStory from "@/components/PlayerStory";
-import Hero from "@/components/Hero";
-import PlayerSteps from "@/components/PlayerSteps";
-import Projects from "@/components/Projects";
+import Climber from "@/components/Climber";
+import Workbench from "@/components/Workbench";
+import ProjectList from "@/components/ProjectList";
 import About from "@/components/About";
 import Experience from "@/components/Experience";
 import Skills from "@/components/Skills";
@@ -42,17 +41,15 @@ export default function Home() {
       <AnchorScroll />
       <SideNav />
       <MobileNav />
+      <Climber />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <main id="main" className="flex-1">
-        <PlayerStory>
-          <Hero />
-          <PlayerSteps />
-        </PlayerStory>
+        <Workbench />
         <div className="top-fade" aria-hidden />
-        <Projects />
         <About />
         <Experience />
         <Skills />
+        <ProjectList />
         <Contact />
         <BumpMe />
       </main>

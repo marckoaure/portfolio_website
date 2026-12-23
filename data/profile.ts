@@ -22,6 +22,13 @@ export const profile = {
     "Right now I'm finishing an ESP32 music player and rebuilding a self-balancing robot. I also built a student information system with my internship team and an inquiry bot for a flower shop.",
   ],
 
+  // Short facts beside the photo
+  facts: [
+    { label: "Lives in", value: "Tagaytay City, Cavite" },
+    { label: "Studies", value: "Computer Engineering, Cavite State University" },
+    { label: "Open to", value: "Freelance work, part-time roles, collaboration" },
+  ],
+
   location: "Tagaytay City, Cavite, Philippines",
   // IANA timezone used for the live local clock
   timezone: "Asia/Manila",
@@ -55,7 +62,7 @@ export const skills: { group: string; items: { name: string; where: string }[] }
       { name: "Laravel and PHP", where: "ASIS" },
       { name: "MySQL and PostgreSQL", where: "ASIS, inquiry bot" },
       { name: "Node.js", where: "inquiry bot" },
-      { name: "JavaScript and TypeScript", where: "Skadis Planner, this site" },
+      { name: "JavaScript and TypeScript", where: "pegboard planner, this site" },
       { name: "Next.js, React, Three.js", where: "this site" },
     ],
   },

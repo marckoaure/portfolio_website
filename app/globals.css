@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Tokens are explained in DESIGN.md. The one rule: the only colour on the
-   page is the work, so everything here is charcoal or off-white. */
+/* Tokens are explained in DESIGN.md. The page is the ground under the
+   workshop: warm dark earth at night, pale stone by day, one torch yellow. */
 @theme inline {
   --color-bg: var(--bg);
   --color-raised: var(--raised);
@@ -10,15 +10,19 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --font-sans: var(--font-geist-sans);
+  --font-pixel: var(--font-jersey);
 }
 
 :root {
-  --bg: #121416;
-  --raised: #1a1d20;
-  --fg: #ecedee;
-  --subtle: #b9bdc1;
-  --muted: #989ea4;
-  --line: #2c3034;
+  --bg: #14110f;
+  --raised: #211c18;
+  --fg: #f3f0e4;
+  --subtle: #c9c2b6;
+  --muted: #a39b8e;
+  --line: #3a322b;
+  --torch: #ffd65a;
+  --torch-side: #a8741c;
+  --ink: #1b1320;
   color-scheme: dark;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -26,12 +30,12 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f7f8f8;
-  --raised: #eceeef;
-  --fg: #15171a;
-  --subtle: #3c4146;
-  --muted: #5f666c;
-  --line: #d7dadc;
+  --bg: #f1f2ec;
+  --raised: #e3e5dc;
+  --fg: #1b1320;
+  --subtle: #433d45;
+  --muted: #625c62;
+  --line: #c9cbc0;
   color-scheme: light;
 }
 
@@ -49,6 +53,14 @@ body {
   line-height: 1.6;
 }
 
+/* Pixel lettering: names and headings only, never running text. */
+.pixel {
+  font-family: var(--font-pixel), monospace;
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: 0;
+}
+
 h1,
 h2,
 h3 {
@@ -61,14 +73,20 @@ dd {
 }
 
 :focus-visible {
-  outline: 2px solid var(--fg);
+  outline: 3px solid var(--torch);
   outline-offset: 3px;
-  border-radius: 2px;
+}
+
+:root[data-theme="light"] .side-link::before {
+  background: var(--fg);
+}
+:root[data-theme="light"] :focus-visible {
+  outline-color: var(--fg);
 }
 
 ::selection {
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--torch);
+  color: var(--ink);
 }
 
 /* ---------- Page frame ---------- */
@@ -89,53 +107,62 @@ dd {
 }
 @media (width >= 64rem) {
   .shell {
-    padding-inline: 13rem 4rem;
+    padding-inline: var(--side, 13rem) 5rem;
   }
   .inner {
     margin-inline: 0;
   }
+  .solo {
+    --side: 5rem; /* pages without the side menu */
+  }
 }
 @media (width >= 98rem) {
   .shell {
-    padding-inline: max(13rem, calc((100vw - 72rem) / 2)) 4rem;
+    padding-inline: max(var(--side, 13rem), calc((100vw - 72rem) / 2)) 5rem;
   }
 }
 
 /* ---------- Controls ---------- */
+/* Square keys with a thick lower edge; pressing one pushes it down. */
 .btn {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
   justify-content: center;
-  padding: 0.5rem 1.25rem;
-  border: 1px solid var(--fg);
-  border-radius: 6px;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
+  padding: 0.35rem 1.1rem 0.45rem;
+  font-family: var(--font-pixel), monospace;
+  font-size: 1.5rem;
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: 0 4px 0 var(--edge);
   transition:
-    transform 160ms var(--ease-out),
-    color 160ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease;
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 160ms ease;
 }
 .btn-solid {
-  background: var(--fg);
-  color: var(--bg);
+  --edge: var(--torch-side);
+  background: var(--torch);
+  color: var(--ink);
 }
 .btn-line {
-  border-color: var(--muted);
+  --edge: var(--line);
+  border: 2px solid var(--line);
+  background: var(--raised);
+  color: var(--fg);
 }
 .btn:active {
-  transform: scale(0.97);
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--edge);
 }
 .btn-icon {
+  --edge: var(--line);
   width: 2.75rem;
   padding: 0;
-  border-color: var(--line);
-  background: var(--bg);
+  border: 2px solid var(--line);
+  background: var(--raised);
+  color: var(--fg);
 }
 
 .link {
@@ -148,12 +175,11 @@ dd {
 
 @media (hover: hover) and (pointer: fine) {
   .btn-solid:hover {
-    background: transparent;
-    color: var(--fg);
+    background: #ffe48d;
   }
   .btn-line:hover,
   .btn-icon:hover {
-    border-color: var(--fg);
+    background: var(--line);
   }
   .link:hover {
     text-decoration-color: var(--fg);
@@ -166,9 +192,8 @@ dd {
   top: 1rem;
   z-index: 110;
   padding: 0.6rem 1rem;
-  border-radius: 6px;
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--torch);
+  color: var(--ink);
   font-weight: 500;
   transform: translateY(-200%);
   transition: transform 200ms var(--ease-out);
@@ -184,7 +209,7 @@ dd {
   top: 0;
   z-index: 50;
   height: 5.5rem;
-  margin-bottom: -5.5rem;
+  margin-block: 4.75rem -10.25rem; /* starts under the last blocks of the ground */
   background: linear-gradient(var(--bg) 72%, transparent);
   pointer-events: none;
 }
@@ -195,6 +220,18 @@ dd {
 }
 
 /* ---------- Side menu (wide screens) ---------- */
+.side-nav {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    visibility 0s 200ms;
+}
+.side-nav[data-show="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
 .side-link {
   position: relative;
   display: block;
@@ -210,8 +247,8 @@ dd {
   left: 0;
   top: 50%;
   width: 0.75rem;
-  height: 1px;
-  background: currentColor;
+  height: 3px;
+  background: var(--torch);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 240ms var(--ease-out);
@@ -225,6 +262,583 @@ dd {
 @media (hover: hover) and (pointer: fine) {
   .side-link:hover {
     color: var(--fg);
+  }
+}
+
+/* ---------- The workbench ---------- */
+/* --u is one art pixel. The world is 640 x 340 of them; the first screen ends
+   at y = 260 and the rest is ground that thins out into the page. */
+.bench {
+  --u: max(1.5px, 45svh / 170, 100vw / 300);
+  --u: round(up, max(1.5px, 45svh / 170, 100vw / 300), 0.25px);
+  --sky: url("/bench/sky-night.png");
+  --orb: url("/bench/moon.png");
+  --clouds: url("/bench/clouds-night.png");
+  --art: url("/bench/bench-night.png");
+  --anim: url("/bench/anim-night.png");
+  position: relative;
+  height: calc(100svh + 80 * var(--u));
+  margin-bottom: calc(-24 * var(--u));
+  overflow: clip;
+  background: linear-gradient(#0b1029 calc(100svh - 60 * var(--u)), var(--bg) 0);
+}
+:root[data-theme="light"] .bench {
+  --sky: url("/bench/sky-day.png");
+  --orb: url("/bench/sun.png");
+  --clouds: url("/bench/clouds-day.png");
+  --art: url("/bench/bench-day.png");
+  --anim: url("/bench/anim-day.png");
+  background: linear-gradient(#4391d6 calc(100svh - 60 * var(--u)), var(--bg) 0);
+}
+.bench i {
+  position: absolute;
+  display: block;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  image-rendering: pixelated;
+}
+.bench-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100svh - 38 * var(--u));
+  overflow: hidden;
+  background: var(--sky) right bottom / calc(640 * var(--u)) calc(340 * var(--u)) repeat-x;
+  image-rendering: pixelated;
+}
+.bench-sky i {
+  left: auto;
+  right: calc((640 - var(--x) - var(--w)) * var(--u));
+  top: calc(100svh + (var(--y) - 260) * var(--u));
+}
+.bench-sky .orb {
+  --w: 30;
+  --h: 30;
+  right: 1.25rem;
+  top: 6.5rem;
+  background: var(--orb) 0 0 / 100% 100%;
+}
+.bench-sky .cloud {
+  background: var(--clouds) 0 0 / 100% 200%;
+  animation: cloud 80s ease-in-out infinite alternate;
+}
+.bench-sky .cloud-b {
+  background-position: 0 100%;
+  animation-duration: 110s;
+  animation-direction: alternate-reverse;
+}
+@keyframes cloud {
+  to {
+    translate: calc(-46 * var(--u)) 0;
+  }
+}
+
+.bench-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.bench-world {
+  position: relative;
+  width: calc(640 * var(--u));
+  height: calc(340 * var(--u));
+  margin-top: calc(100svh - 260 * var(--u));
+  margin-left: calc(-322 * var(--u)); /* phones start at the house, the trees stay outside */
+  transform-origin: 0 0;
+}
+.bench-art {
+  position: absolute;
+  inset: 0;
+  background: var(--art) 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+.sprite {
+  background: var(--anim) 0 calc(var(--ay) * -1 * var(--u)) / calc(320 * var(--u)) calc(240 * var(--u));
+  animation: frames 1s steps(var(--n)) infinite;
+}
+@keyframes frames {
+  to {
+    background-position-x: calc(var(--n) * var(--w) * -1 * var(--u));
+  }
+}
+.sprite-torch1 { animation-duration: 420ms; }
+.sprite-torch2 { animation-duration: 510ms; }
+.sprite-torch3 { animation-duration: 460ms; }
+.sprite-robot { animation-duration: 2.4s; }
+.sprite-player { animation-duration: 900ms; }
+.sprite-printer { animation-duration: 3.2s; }
+/* frames: 0 arms down, 1 blink, 2 and 3 wave */
+.sprite-person {
+  background-position-x: calc(-2 * var(--w) * var(--u));
+  animation: me 9s step-end infinite;
+}
+@keyframes me {
+  0%, 5%, 10% { background-position-x: calc(-2 * var(--w) * var(--u)); }
+  2.5%, 7.5% { background-position-x: calc(-3 * var(--w) * var(--u)); }
+  15%, 41.6%, 71.6%, 73.4%, 100% { background-position-x: 0; }
+  40%, 70%, 72.4% { background-position-x: calc(-1 * var(--w) * var(--u)); }
+}
+
+/* Things you can click. */
+.hot {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+.hot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  margin-left: calc(-4.5 * var(--u));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%231b1320' d='M2 0h5v3h2v2H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V3h2z'/%3E%3Cpath fill='%23ffd65a' d='M3 1h3v3h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  animation: bob 1.4s steps(2, jump-none) infinite alternate;
+  pointer-events: none;
+}
+@keyframes bob {
+  to {
+    transform: translateY(calc(-2 * var(--u)));
+  }
+}
+.hot:focus-visible {
+  outline-color: var(--torch) !important;
+  outline-offset: 0;
+}
+.tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2 * var(--u));
+  z-index: 3;
+  width: max-content;
+  padding: 0.4rem 0.7rem 0.55rem;
+  border: 3px solid var(--torch);
+  background: #1b1320;
+  color: #f3f0e4;
+  font-size: 1.625rem;
+  opacity: 0;
+  translate: -50% 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.tag small {
+  display: block;
+  margin-top: 0.3rem;
+  color: #d3ccd8;
+  font: 400 0.9375rem/1.3 var(--font-geist-sans), Arial, sans-serif;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hot:hover {
+    z-index: 3;
+    outline: 2px solid var(--torch);
+  }
+  .hot:hover::before {
+    opacity: 0;
+  }
+  .hot:hover .tag {
+    opacity: 1;
+  }
+}
+.hot:focus-visible {
+  z-index: 3;
+}
+.hot:focus-visible::before {
+  opacity: 0;
+}
+.hot:focus-visible .tag {
+  opacity: 1;
+}
+
+.bench-text {
+  position: absolute;
+  z-index: 2;
+  inset: 4.75rem 1.25rem auto;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.bench-text a {
+  pointer-events: auto;
+}
+.bench-hi {
+  display: block;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.bench-name {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: min(5.5rem, 11.5svh, 25vw);
+  line-height: 0.72;
+}
+.bench-name span {
+  display: block;
+}
+.bench-text p {
+  margin-block: 1rem 0.9rem;
+  width: fit-content;
+  max-width: 19rem;
+  padding: 0.45rem 0.75rem 0.55rem;
+  background: #1b1320; /* phones: it hangs over the roof */
+  color: #f3f0e4;
+  line-height: 1.35;
+}
+.bench-text p span {
+  display: none;
+}
+.bench-nav {
+  display: none;
+}
+
+@media (max-aspect-ratio: 999/1000), (width < 40rem) {
+  .bench-sky .cloud:not(:last-child) {
+    display: none; /* they would drift behind the name */
+  }
+}
+@media (max-aspect-ratio: 999/1000) and (width >= 40rem) and (height >= 56rem) {
+  .bench-name {
+    font-size: 7.5rem;
+  }
+}
+@media (max-aspect-ratio: 999/1000) and (height < 40rem) {
+  .bench-text .btn {
+    display: none; /* it would cover the tools; the resume is in Contact too */
+  }
+}
+@media (min-aspect-ratio: 1/1) and (width >= 40rem) {
+  .bench {
+    --u: max(100vw / 640, min(100vw / 480, 100svh / 215));
+    --u: round(max(100vw / 640, min(100vw / 480, 100svh / 215)), 0.25px);
+  }
+  .bench-scroll {
+    overflow: hidden;
+  }
+  .bench-world {
+    position: absolute;
+    right: 0;
+  }
+  .bench-text {
+    left: clamp(1.25rem, 4vw, 4.5rem);
+    right: auto;
+    top: clamp(4.5rem, 15svh, 9.5rem);
+    width: calc(100vw - 326 * var(--u) - clamp(1.25rem, 4vw, 4.5rem));
+  }
+  .bench-text p span {
+    display: inline;
+  }
+  .bench-sky .orb {
+    right: calc(304 * var(--u));
+    top: calc(100svh - 252 * var(--u));
+  }
+  .bench-hi {
+    font-size: calc(11 * var(--u));
+  }
+  .bench-name {
+    margin-top: calc(4 * var(--u));
+    font-size: calc(35 * var(--u));
+  }
+  .bench-text p {
+    margin-block: calc(9 * var(--u)) 1.25rem;
+    max-width: min(24rem, 100% - 14 * var(--u));
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: clamp(0.9375rem, 6 * var(--u), 1.25rem);
+  }
+}
+@media (min-aspect-ratio: 1/1) and (width >= 40rem) and (height < 34rem) {
+  .bench-text p {
+    display: none;
+  }
+  .bench-text .btn {
+    margin-top: 1rem;
+  }
+}
+@media (width >= 64rem) {
+  .bench-nav {
+    position: absolute;
+    z-index: 2;
+    left: calc(clamp(1.25rem, 4vw, 4.5rem) - 0.75rem);
+    top: 1rem;
+    display: flex;
+    font-size: 1.625rem;
+    transition: opacity 200ms ease;
+  }
+  .bench-nav a {
+    padding: 0.6rem 0.75rem;
+  }
+  .bench-nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* The camera: "near" and "pc" go in, "back" steps out again. */
+.bench-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+}
+.bench[data-cam] .bench-scroll {
+  overflow: hidden;
+}
+.bench[data-cam] .hot::before,
+.bench[data-cam] .tag {
+  opacity: 0 !important;
+}
+.bench[data-cam] .hot {
+  outline: 0 !important;
+  pointer-events: none;
+}
+.bench[data-cam="near"] .bench-text,
+.bench[data-cam="near"] .bench-nav,
+.bench[data-cam="pc"] .bench-text,
+.bench[data-cam="pc"] .bench-nav {
+  opacity: 0;
+}
+.bench[data-cam="near"] .bench-veil,
+.bench[data-cam="pc"] .bench-veil {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 240ms 440ms ease;
+}
+.bench[data-cam="pc"] .bench-veil {
+  background: #0f2a2c;
+  transition-delay: 760ms;
+}
+.bench[data-cam="back"] .bench-text,
+.bench[data-cam="back"] .bench-nav {
+  animation: text-back 950ms ease;
+}
+@keyframes text-back {
+  0%,
+  65% {
+    opacity: 0;
+  }
+}
+.bench[data-cam="back"] .bench-veil {
+  transition:
+    opacity 300ms ease,
+    visibility 0s 300ms;
+}
+
+/* ---------- The climber (wide screens) ---------- */
+.climb {
+  display: none;
+}
+@media (width >= 64rem) {
+  .climb {
+    --t: 0;
+    --f: 0;
+    position: fixed;
+    inset: 0 0.5rem 0 auto;
+    z-index: 30;
+    display: block;
+    width: 52px;
+    background: url("/bench/rope.png") 50% 0 / 8px 16px repeat-y;
+    image-rendering: pixelated;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+  }
+  .climb[data-show="true"] {
+    opacity: 1;
+  }
+  .climb i {
+    position: absolute;
+    left: 0;
+    top: calc(5rem + var(--t) * (100% - 5rem - 92px - 1rem));
+    width: 52px;
+    height: 92px;
+    background: url("/bench/climber.png") calc(var(--f) * -52px) 0 / 104px 92px;
+  }
+}
+
+/* ---------- Project rows and pages ---------- */
+.row {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem 1.125rem;
+}
+.row-icon {
+  display: grid;
+  place-items: center;
+}
+.row-icon img {
+  max-width: 100%;
+  max-height: 3.5rem;
+  zoom: 2;
+  image-rendering: pixelated;
+}
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--raised);
+  }
+  .row:hover .pixel {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
+  }
+}
+.page-in {
+  animation: page-in 320ms var(--ease-out);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* ---------- Inside the PC ---------- */
+/* Its own fixed colours: a screen does not change with the time of day. */
+.pc {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  color: #e8f3f5;
+  background: url("/bench/pc-wallpaper.png") 50% 100% / 1440px 360px repeat-x #0f2a2c;
+  image-rendering: pixelated;
+}
+.pc :focus-visible {
+  outline-color: var(--torch) !important;
+}
+.pc-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 5rem 0.6rem clamp(1rem, 3vw, 2.5rem);
+  background: #24607c;
+  border-bottom: 4px solid #1b1320;
+  font-size: 1.75rem;
+}
+.pc-off {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  margin-left: auto;
+  padding: 0 1rem 0.15rem;
+  background: #f0775f;
+  color: #1b1320;
+  box-shadow: 0 4px 0 #8c2f22;
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+.pc-off:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+.pc-desk {
+  display: grid;
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  gap: 1.25rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 4rem;
+}
+.pc-icons ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+}
+.pc-icons a {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.6rem 0.35rem 0.7rem;
+  border: 3px solid transparent;
+  font-size: 1.375rem;
+  text-align: center;
+}
+.pc-icons a[aria-current] {
+  background: #1b5257;
+  border-color: #6fd3a8;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-icons a:hover {
+    background: #1b5257;
+  }
+}
+.pc-win {
+  border: 4px solid #1b1320;
+  background: #efe8d3;
+  color: #1b1320;
+  box-shadow: 8px 8px 0 rgb(0 0 0 / 0.4);
+  animation: win 200ms steps(4);
+}
+@keyframes win {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+.pc-win h1 {
+  padding: 0.5rem 1rem 0.65rem;
+  border-bottom: 4px solid #1b1320;
+  background: #e9a245;
+  font-size: clamp(2.25rem, 4vw, 3rem);
+}
+.pc-in {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+.pc-lead {
+  max-width: 40rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.5;
+}
+.pc-win dl {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid #cbbf9f;
+}
+.pc-win dl div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.75rem;
+}
+.pc-win dt {
+  color: #5f543f;
+}
+.pc-win figure {
+  margin-top: 2rem;
+}
+.pc-win img {
+  width: 100%;
+  height: auto;
+  border: 4px solid #1b1320;
+  image-rendering: auto;
+}
+.pc-win figcaption {
+  margin-top: 0.5rem;
+  color: #5f543f;
+  font-size: 0.875rem;
+}
+@media (width >= 56rem) {
+  .pc-desk {
+    grid-template-columns: 12rem 1fr;
+    gap: 2.5rem;
+    padding-top: 2.5rem;
+  }
+  .pc-icons ul {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -319,7 +933,6 @@ dd {
   white-space: nowrap;
   font-weight: 500;
   padding: 0.125rem 0.375rem;
-  border-radius: 2px;
   background: color-mix(in srgb, var(--bg) 82%, transparent);
 }
 
@@ -333,10 +946,6 @@ dd {
   justify-content: flex-start;
   padding-top: calc(max(46svh, 17rem) + 0.75rem);
   padding-bottom: 2.5rem;
-}
-.hero-name {
-  font-size: clamp(3.25rem, 17vw, 6rem);
-  line-height: 0.9;
 }
 .player-step {
   display: flex;
@@ -377,9 +986,6 @@ dd {
     justify-content: center;
     padding-block: 4rem;
   }
-  .hero-name {
-    font-size: clamp(5rem, min(8.4vw, 17svh), 7.75rem);
-  }
   .player-step:last-child {
     padding-bottom: 0;
   }
@@ -388,8 +994,7 @@ dd {
 /* ---------- Pictures uncover once, the first time they are seen ---------- */
 .frame {
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: 4px solid var(--line);
   background: var(--raised);
 }
 .frame img {
@@ -438,6 +1043,7 @@ dd {
     transform: none;
   }
 }
+
 
 /* ---------- Bump Me popup ---------- */
 .bump-shade {

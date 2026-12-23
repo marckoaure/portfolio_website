@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { SECTIONS } from "@/data/sections";
 
 // Desktop menu. The current section is the last one whose top has passed a
-// line 40% down the screen.
+// line 40% down the screen. Hidden over the workbench, which has its own links.
 export default function SideNav() {
   const [active, setActive] = useState<string>(SECTIONS[0].id);
+
+  const [show, setShow] = useState(false);
 
   useEffect(() => {
     const read = () => {
@@ -17,6 +19,8 @@ export default function SideNav() {
         if (el && el.getBoundingClientRect().top <= line) now = s.id;
       }
       setActive(now);
+      const about = document.getElementById("about");
+      setShow(!!about && about.getBoundingClientRect().top < window.innerHeight * 0.35);
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
@@ -28,7 +32,7 @@ export default function SideNav() {
   }, []);
 
   return (
-    <nav aria-label="Sections" className="fixed left-8 top-1/2 z-40 hidden -translate-y-1/2 lg:block">
+    <nav aria-label="Sections" data-show={show} className="side-nav fixed left-8 top-1/2 z-40 hidden -translate-y-1/2 lg:block">
       <ul>
         {SECTIONS.map((s) => (
           <li key={s.id}>
