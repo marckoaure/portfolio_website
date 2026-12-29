@@ -28,7 +28,7 @@ Then open <http://localhost:3000>. No environment variables are needed.
 | Name, bio, contact, skills, experience | `data/profile.ts` |
 | Projects, hardware and software | `data/projects.ts`, pictures in `public/projects/` |
 | Text of the music player steps | `data/player.ts` |
-| Certificates | `data/certifications.ts`, pictures in `public/certs/` |
+| Certificates (the list, and the wall in the cabin) | `data/certifications.ts`, pictures in `public/certs/` |
 | Resume and headshot | `public/resume.pdf`, `public/headshot.png` |
 | Colours, type and layout rules | `DESIGN.md`, then `app/globals.css` |
 

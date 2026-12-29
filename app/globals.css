@@ -1504,3 +1504,118 @@ body:has(.pc) .theme-key {
     transform: translateY(10px) scale(0.97);
   }
 }
+
+/* ------------------------------------------------------------------
+   The certificates: every one in a frame on the cabin wall.
+   ------------------------------------------------------------------ */
+.wall {
+  width: min(72rem, 100vw - 2rem);
+  height: min(54rem, 100dvh - 2rem);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 6px solid #8a5430;
+  outline: 3px solid #1b1320;
+  background: #422b1c url("/bench/wall.png") 0 0 / 480px 288px;
+  color: #f3f0e4;
+  image-rendering: pixelated;
+}
+.wall[open] {
+  display: flex;
+  flex-direction: column;
+}
+.wall::backdrop {
+  background: rgb(10 8 14 / 0.78);
+}
+.wall header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(0.9rem, 2.5vw, 1.75rem) 1rem;
+  border-bottom: 4px solid #1b1320;
+  background: #8a5430;
+}
+.wall h2 {
+  font-size: clamp(1.875rem, 5vw, 2.5rem);
+  line-height: 1;
+}
+.wall h2 span {
+  color: var(--torch);
+}
+.wall-in {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #b9783f #2c1a11;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(0.9rem, 2.5vw, 1.75rem) 2.5rem;
+}
+.wall ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 2.25rem clamp(1.25rem, 3vw, 2.25rem);
+}
+.wall li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+}
+.frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.38;
+  padding: 7px;
+  border: 7px solid;
+  border-color: #f2c94c #a8741c #a8741c #f2c94c;
+  background: #f6f3e8;
+  box-shadow: 0 0 0 3px #1b1320, 0 8px 0 3px rgb(0 0 0 / 0.38);
+  cursor: zoom-in;
+}
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.plaque {
+  width: 88%;
+  margin-top: 1.25rem;
+  padding: 0.6rem 0.8rem 0.7rem;
+  border: 3px solid #1b1320;
+  background: #e6d3a8;
+  color: #2a1b12;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.plaque p:first-child {
+  font-size: 1rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.plaque a {
+  display: inline-block;
+  padding: 0.6rem 0.5rem 0.2rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wall :focus-visible {
+  outline-color: var(--torch);
+}
+.plaque a:focus-visible {
+  outline-color: #2a1b12;
+}
+@media (hover: hover) and (pointer: fine) {
+  .frame:hover {
+    border-color: #ffe9a3 #d99a2b #d99a2b #ffe9a3;
+  }
+}
+/* The page behind stays where it is while the wall is open. */
+html:has(.wall[open]) {
+  overflow: hidden;
+}

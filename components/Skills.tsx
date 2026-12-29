@@ -1,5 +1,6 @@
 import { skills } from "@/data/profile";
 import { certifications } from "@/data/certifications";
+import { CertButton } from "./CertWall";
 import Section from "./Section";
 
 // Two plain tables: what he uses and where he used it, then certificates.
@@ -22,7 +23,10 @@ export default function Skills() {
         ))}
       </div>
 
-      <h3 className="mt-16 text-[1.375rem] font-semibold tracking-[-0.01em]">Certificates and training</h3>
+      <div id="certificates" className="mt-16 flex flex-wrap items-center justify-between gap-4">
+        <h3 className="text-[1.375rem] font-semibold tracking-[-0.01em]">Certificates and training</h3>
+        <CertButton />
+      </div>
       <ul className="mt-4 divide-y divide-line border-y border-line">
         {certifications.map((c) => (
           <li key={c.name} className="grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[1fr_auto_4.5rem] sm:items-baseline">
@@ -32,8 +36,8 @@ export default function Skills() {
             </div>
             <p className="text-[0.875rem] tabular-nums text-muted">{c.date}</p>
             <p className="sm:text-right">
-              {c.url && (
-                <a href={c.url} target="_blank" rel="noopener noreferrer" className="link -my-2.5 inline-block py-2.5" aria-label={`View certificate: ${c.name}`}>
+              {(c.url || c.files.length === 1) && (
+                <a href={c.url ?? c.files[0].src} target="_blank" rel="noopener noreferrer" className="link -my-2.5 inline-block py-2.5" aria-label={`View certificate: ${c.name}`}>
                   View
                 </a>
               )}

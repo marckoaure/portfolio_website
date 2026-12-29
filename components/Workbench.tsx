@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { hardware } from "@/data/projects";
 import { profile } from "@/data/profile";
 import bench from "@/lib/bench.json";
+import CertWall, { openCertWall } from "./CertWall";
 
 type Hot = keyof typeof bench.hot;
 type Sprite = "person" | "robot" | "player" | "printer" | "torch1" | "torch2" | "torch3";
@@ -171,6 +172,21 @@ export default function Workbench() {
               My PC <small>Software projects</small>
             </span>
           </Link>
+          {/* Without script this goes to the list further down. */}
+          <a
+            href="#certificates"
+            aria-haspopup="dialog"
+            onClick={(e) => {
+              e.preventDefault();
+              openCertWall(e.currentTarget);
+            }}
+            className="hot hot-certs"
+            style={at(...(bench.hot.certs as [number, number, number, number]))}
+          >
+            <span className="tag pixel">
+              Certificates <small>Take a closer look</small>
+            </span>
+          </a>
         </div>
       </div>
       {/* Phones: put you in the middle of the screen before the first paint. */}
@@ -189,6 +205,7 @@ export default function Workbench() {
         <a href="#contact">Contact</a>
       </nav>
       <div className="bench-veil" aria-hidden />
+      <CertWall />
     </section>
   );
 }

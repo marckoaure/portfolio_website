@@ -66,6 +66,7 @@ Jersey 10 for the name, headings, project names and buttons. It has one weight, 
 - Rows: sprite, name, one line, ruled with 2 px lines. No floating cards.
 - Pictures: 4 px frame, caption under it that says what it is.
 - The PC: a desktop from the 1990s. Icons on the left, grey raised keys, blue title bar on the window in front, grey on the others, taskbar with Start. Programs open out of their icon in a few steps.
+- The certificates: three small frames on the cabin wall open a pop-up of that same wall (`wall.png`), every certificate in a gold frame with a paper plaque under it. It looks the same by night and by day.
 - Rock seams: between sections, six of them, darker and richer with depth: copper, iron, gold, emerald, ruby, diamond. They replace divider lines. A block breaks in one hit, ore in two or three.
 - Bag: bottom left, appears with the first ore.
 
