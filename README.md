@@ -38,7 +38,7 @@ Then open <http://localhost:3000>. No environment variables are needed.
 - **The PC** (`components/PcDesktop.tsx`, `app/pc/`): a small desktop with windows you can drag, resize, minimize and close. Each program also has its own address.
 - **The rock between sections** (`components/OreBand.tsx`, `lib/mine.ts`): every block can be mined. The picture and `lib/ores.json` come from the same script.
 - **Music player** (`app/projects/music-player/`, `components/player/`): the model is built in code from the measurements of the real parts. Only the printed case is a mesh (`public/player/case.json`). `scene.js` has one pose per scroll step.
-- **Bump Me** (`components/Handshake.tsx`, `lib/webPull.ts`): the hand is a Blender render played as a video, colour on top and transparency mask below. The web is drawn on a canvas and pulls the clip away before the hand appears.
+- **Bump Me** (`components/Handshake.tsx`, `lib/webPull.ts`): the hand is a pixel art sheet (`public/hand/glove.png`, 33 frames at 12 a second). The web is plotted on a canvas with the same pixel size, and pulls the clip away before the hand appears.
 - Visitors who prefer reduced motion get the same content without the animation.
 
 ## Credits

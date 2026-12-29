@@ -33,7 +33,6 @@ export default function Handshake() {
   const clip = useRef<HTMLDivElement>(null);
   const web = useRef<HTMLCanvasElement>(null);
   const hand = useRef<HTMLCanvasElement>(null);
-  const handVideo = useRef<HTMLVideoElement>(null);
   const pull = useRef<Pull | null>(null);
   const closing = useRef(false);
   useDialogFocus(backdrop, open);
@@ -74,8 +73,8 @@ export default function Handshake() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
     try {
       const { startPull } = await import("@/lib/webPull");
-      if (!shade.current || !clip.current || !web.current || !hand.current || !handVideo.current) return done();
-      pull.current = startPull({ backdrop: shade.current, clip: clip.current, web: web.current, hand: hand.current, handVideo: handVideo.current, done });
+      if (!shade.current || !clip.current || !web.current || !hand.current) return done();
+      pull.current = startPull({ backdrop: shade.current, clip: clip.current, web: web.current, hand: hand.current, done });
     } catch {
       done();
     }
@@ -84,7 +83,7 @@ export default function Handshake() {
   useEffect(() => {
     if (!open) return;
     document.body.style.overflow = "hidden";
-    void import("@/lib/webPull").catch(() => {}); // ready before the clip ends
+    void import("@/lib/webPull").then((m) => m.loadGlove()).catch(() => {}); // ready before the clip ends
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => {
@@ -116,9 +115,8 @@ export default function Handshake() {
                 </div>
               </div>
             </div>
-            <canvas ref={hand} aria-hidden className="pointer-events-none fixed hidden" />
-            <canvas ref={web} aria-hidden className="pointer-events-none fixed inset-0 h-full w-full" />
-            <video ref={handVideo} src="/hand/wave.mp4" muted playsInline preload="auto" aria-hidden tabIndex={-1} className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0" />
+            <canvas ref={hand} aria-hidden className="pointer-events-none fixed hidden [image-rendering:pixelated]" />
+            <canvas ref={web} aria-hidden className="pointer-events-none fixed left-0 top-0 [image-rendering:pixelated]" />
             <button type="button" onClick={(e) => { e.stopPropagation(); close(); }} className="btn fixed right-4 top-4 border-[#989ea4] bg-[#121416] text-[#ecedee]">
               Close
             </button>

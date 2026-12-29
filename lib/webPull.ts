@@ -2,17 +2,28 @@
 // sticks to the clip and yanks it up. Only then does a gloved hand reach down
 // from the same place and wave bye.
 //
-// The hand is a Blender render played as a video (public/hand/wave.mp4: the
-// colour on top, its matte below). The web is drawn here, on a 2D canvas.
+// Both are pixel art on the same grid: every art pixel is `px` screen pixels
+// wide. The hand is a sheet of drawn frames (public/hand/glove.png), the web is
+// plotted here one square at a time, because canvas lines would be smoothed.
 type Point = { x: number; y: number };
 export type Pull = { stop: () => void };
+
+const GLOVE = { src: "/hand/glove.png", w: 96, h: 84, across: 6, frames: 33, fps: 12 };
+let sheet: HTMLImageElement | null = null;
+export function loadGlove() {
+  if (sheet) return sheet;
+  sheet = new Image();
+  sheet.onerror = () => (sheet = null); // try again on the next press
+  sheet.src = GLOVE.src;
+  return sheet;
+}
 
 // Seconds from the start.
 const T = {
   hit: 0.13, // the web reaches the clip: a web shot is fast
   tight: 0.42, // the slack is gone
   yank: 0.62,
-  wave: 1.28, // the hand video starts
+  wave: 1.28, // the hand comes down
   fade: 0.4, // how long the dark backdrop takes to clear at the end
 };
 
@@ -24,83 +35,44 @@ const rand = (i: number, seed: number) => {
   return n - Math.floor(n);
 };
 
-// ---------------------------------------------------------------- hand video on a small WebGL canvas
-function handPainter(canvas: HTMLCanvasElement, video: HTMLVideoElement) {
-  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
-  if (!gl) return null;
-  const shader = (type: number, src: string) => {
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return s;
-  };
-  const program = gl.createProgram()!;
-  gl.attachShader(program, shader(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
-  gl.attachShader(
-    program,
-    shader(
-      gl.FRAGMENT_SHADER,
-      "precision mediump float;varying vec2 v;uniform sampler2D t;void main(){float y=clamp(v.y*.5,.0008,.4992);vec3 c=texture2D(t,vec2(v.x,y)).rgb;float a=clamp((texture2D(t,vec2(v.x,y+.5)).g-.03)/.94,0.,1.);gl_FragColor=vec4(min(c,vec3(a)),a);}"
-    )
-  );
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(program, "p");
-  gl.enableVertexAttribArray(at);
-  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  for (const [k, v] of [
-    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-  ])
-    gl.texParameteri(gl.TEXTURE_2D, k, v);
-  return () => {
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-}
-
 // ---------------------------------------------------------------- the whole sequence
 export function startPull(o: {
   clip: HTMLElement; // moved with a transform
   backdrop: HTMLElement; // faded at the end
   web: HTMLCanvasElement; // full screen, 2D
   hand: HTMLCanvasElement;
-  handVideo: HTMLVideoElement;
   done: () => void;
 }): Pull {
-  const { clip, backdrop, web, hand, handVideo } = o;
-  const vw = window.innerWidth, vh = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const { clip, backdrop, web, hand } = o;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const px = vw < 600 ? 4 : vh > 1100 ? 6 : 5; // one art pixel
+  const cols = Math.ceil(vw / px), rows = Math.ceil(vh / px);
   const box = clip.getBoundingClientRect(), w = box.width, h = box.height;
   const origin: Point = { x: box.left + w / 2, y: box.top }; // the clip turns around its top centre
-  web.width = vw * dpr;
-  web.height = vh * dpr;
+  web.width = cols;
+  web.height = rows;
+  Object.assign(web.style, { width: `${cols * px}px`, height: `${rows * px}px` });
   const g = web.getContext("2d");
 
-    // The web grabs the clip by the middle of its top edge (clip coordinates, from its top centre).
-  const heart: Point = { x: 0, y: 4 };
+  // The web grabs the clip by the middle of its top edge (clip coordinates, from its top centre).
+  // It sits in the middle of an art pixel, so the net comes out the same on both sides.
+  const heart: Point = { x: (Math.floor(origin.x / px) + 0.5) * px - origin.x, y: 4 };
   const aim: Point = { x: origin.x + heart.x, y: origin.y + heart.y };
   // The shot comes from straight above it, out of sight. The hand comes from there too.
   const from: Point = { x: aim.x, y: -90 };
   const dir = Math.atan2(from.y - aim.y, from.x - aim.x);
 
   // Threads of the net: a fan that hangs from the top edge, widest along it.
-  const N = 13;
+  // Few and wide: at this pixel size a finer net turns into a white blob.
+  const N = 7;
   const spokes = Array.from({ length: N }, (_, i) => {
-    const inner = i > 0 && i < N - 1;
-    const a = (i / (N - 1)) * Math.PI + (inner ? (rand(i + 1, 12.9898) - 0.5) * 0.16 : 0);
-    const long = h * (0.2 + 0.13 * Math.abs(Math.cos(a)) + rand(i + 1, 78.233) * 0.07);
-    return { x: Math.cos(a) * long, y: Math.sin(a) * long, w: 1.15 + rand(i + 1, 39.42) * 0.8 };
+    const a = (i / (N - 1)) * Math.PI;
+    const long = Math.min(h * 0.62, Math.max(h * 0.44, 21 * px)) * (0.84 + 0.2 * Math.abs(Math.cos(a)) + rand(i + 1, 78.233) * 0.14);
+    return { x: Math.cos(a) * long, y: Math.sin(a) * long };
   });
-  const rings = [0.26, 0.5, 0.74, 0.95];
+  const rings = h > 44 * px ? [0.36, 0.66, 0.96] : [0.48, 0.96];
   // The strand opens into these threads just above the clip and holds the edge at several points.
-  const bridle = [-0.62, -0.3, 0, 0.3, 0.62].map((k) => ({ x: k * h * 0.33, y: 0 }));
+  const bridle = [-0.8, 0, 0.8].map((k) => ({ x: k * h * 0.33, y: 0 }));
 
   // The clip: a weight on the end of the web.
   const s = { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, t: T.hit, struck: false };
@@ -139,38 +111,57 @@ export function startPull(o: {
     return { x: origin.x + s.x + p.x * c - p.y * n, y: origin.y + s.y + p.x * n + p.y * c };
   };
 
-  const stroke = (path: () => void, width: number, alpha: number) => {
+  // Squares of thread, collected first and painted together: a dark edge below, white on top.
+  const thread = new Set<number>();
+  const dot = (x: number, y: number) => {
+    const c = Math.floor(x / px), r = Math.floor(y / px);
+    if (c >= 0 && c < cols && r >= 0 && r < rows) thread.add(r * cols + c);
+  };
+  const line = (a: Point, b: Point) => {
+    // one square per step along the longer side, so a line never gets thick at its corners
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / px));
+    for (let i = 0; i <= n; i++) dot(mix(a.x, b.x, i / n), mix(a.y, b.y, i / n));
+  };
+  const curve = (a: Point, m: Point, b: Point) => {
+    let p = a;
+    for (let i = 1; i <= 6; i++) {
+      const u = i / 6, q = { x: mix(mix(a.x, m.x, u), mix(m.x, b.x, u), u), y: mix(mix(a.y, m.y, u), mix(m.y, b.y, u), u) };
+      line(p, q);
+      p = q;
+    }
+  };
+  const paint = () => {
     if (!g) return;
-    // a thin dark edge keeps white thread readable on the bright parts of the clip
-    for (const [extra, colour] of [[1.6, `rgba(10,14,20,${alpha * 0.28})`], [0, `rgba(240,245,250,${alpha})`]] as const) {
-      g.beginPath();
-      path();
-      g.lineWidth = width + extra;
-      g.strokeStyle = colour;
-      g.stroke();
+    g.fillStyle = "#1b1320";
+    for (const k of thread) {
+      g.fillRect((k % cols) - 1, Math.floor(k / cols), 3, 1);
+      g.fillRect(k % cols, Math.floor(k / cols) - 1, 1, 3);
+    }
+    g.fillStyle = "#eef2f5";
+    for (const k of thread) g.fillRect(k % cols, Math.floor(k / cols), 1, 1);
+    thread.clear();
+  };
+
+  // The main strand: two threads twisted around each other, loose in flight, tight after the hit.
+  const strand = (p: Point, q: Point, t: number, reach: number) => {
+    const L = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / L, ny = (q.x - p.x) / L;
+    const slack = t < T.hit ? 1 : t < T.yank ? Math.exp(-(t - T.hit) * 8) * Math.cos((t - T.hit) * 30) : 0;
+    const sag = L * 0.055 * slack, hum = t > T.hit ? Math.exp(-(t - T.hit) * 7) * 5 : 0;
+    const n = Math.max(16, Math.round(L / px));
+    for (const side of [1, -1]) {
+      let last: Point | null = null;
+      for (let i = 0; i <= n; i++) {
+        const u = (i / n) * reach;
+        const off = Math.sin(u * Math.PI) * (sag * Math.sin(u * 5.2 + 0.6) + hum * Math.sin(u * 26 - t * 90)) + side * Math.sin((u * L) / (px * 2.2)) * px * 1.35;
+        const e = { x: p.x + (q.x - p.x) * u + nx * off, y: p.y + (q.y - p.y) * u + ny * off };
+        if (last) line(last, e);
+        last = e;
+      }
     }
   };
 
-  // The main strand: two threads twisted around each other, loose in flight, straight when tight.
-  const strand = (p: Point, q: Point, t: number, reach: number, thin: number) => {
-    if (!g) return;
-    const L = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / L, ny = (q.x - p.x) / L;
-    const slack = t < T.hit ? 1 : t < T.yank ? Math.exp(-(t - T.hit) * 8) * Math.cos((t - T.hit) * 30) : 0;
-    const sag = L * 0.055 * slack, hum = t > T.hit ? Math.exp(-(t - T.hit) * 7) * 3 : 0;
-    const n = Math.max(16, Math.round(L / 9));
-    const line = (side: number) => () => {
-      for (let i = 0; i <= n; i++) {
-        const u = (i / n) * reach;
-        const off = Math.sin(u * Math.PI) * (sag * Math.sin(u * 5.2 + 0.6) + hum * Math.sin(u * 26 - t * 90)) + side * Math.sin((u * L) / 13) * 1.5 * thin;
-        g.lineTo(p.x + (q.x - p.x) * u + nx * off, p.y + (q.y - p.y) * u + ny * off);
-      }
-    };
-    stroke(line(1), 1.9 * thin, 0.95);
-    stroke(line(-1), 1.5 * thin, 0.85);
-  };
-
   const net = (open: number, pull: number) => {
-    if (!g || open <= 0) return;
+    if (open <= 0) return;
     const tips = spokes.map((p, i) => {
       const k = clamp(open * 1.25 - rand(i + 1, 5.1) * 0.25, 0, 1);
       return { x: heart.x + p.x * k, y: heart.y + p.y * k };
@@ -180,27 +171,26 @@ export function startPull(o: {
     const c = lean(heart, 0);
     const on = (i: number, f: number) => at(lean({ x: heart.x + (tips[i].x - heart.x) * f, y: heart.y + (tips[i].y - heart.y) * f }, f));
     const mid = at(c);
-    spokes.forEach((p, i) => stroke(() => { const e = on(i, 1); g.moveTo(mid.x, mid.y); g.lineTo(e.x, e.y); }, p.w, 0.92));
-    rings.forEach((f, k) => {
+    spokes.forEach((_, i) => line(mid, on(i, 1)));
+    rings.forEach((f) => {
       for (let i = 0; i < N - 1; i++) {
-        if (k > 1 && rand(i * 7 + k, 23.7) < 0.22) continue; // a few threads never caught
-        const a = on(i, f * (0.95 + rand(i + 1, 3.3 + k) * 0.1)), b = on(i + 1, f * (0.95 + rand(i + 2, 3.3 + k) * 0.1));
-        const m = { x: mix((a.x + b.x) / 2, mid.x, 0.13), y: mix((a.y + b.y) / 2, mid.y, 0.13) };
-        stroke(() => { g.moveTo(a.x, a.y); g.quadraticCurveTo(m.x, m.y, b.x, b.y); }, 1.15 - k * 0.07, 0.88 - k * 0.07);
+        const a = on(i, f), b = on(i + 1, f);
+        const m = { x: mix((a.x + b.x) / 2, mid.x, 0.16), y: mix((a.y + b.y) / 2, mid.y, 0.16) };
+        curve(a, m, b);
       }
     });
-    // small blobs where threads landed
-    g.fillStyle = "rgba(240,245,250,.92)";
-    tips.forEach((_, i) => {
-      const e = on(i, 1);
-      g.beginPath();
-      g.arc(e.x, e.y, (1.1 + rand(i + 1, 61.7) * 1.1) * open, 0, 7);
-      g.fill();
-    });
+    // a small blob where each thread landed
+    if (open > 0.6)
+      spokes.forEach((_, i) => {
+        const e = on(i, 1);
+        dot(e.x + px, e.y);
+        dot(e.x, e.y + px);
+        dot(e.x + px, e.y + px);
+      });
   };
 
   const bits = Array.from({ length: 7 }, (_, i) => ({
-    x: aim.x + (rand(i + 1, 91.7) - 0.5) * w * 0.5, y: aim.y + rand(i + 1, 17.3) * h * 0.25, len: 12 + rand(i + 1, 45.1) * 22,
+    x: aim.x + (rand(i + 1, 91.7) - 0.5) * w * 0.5, y: aim.y + rand(i + 1, 17.3) * h * 0.25, len: 20 + rand(i + 1, 45.1) * 24,
     vx: ux * 120 + (rand(i + 1, 63.2) - 0.5) * 90, vy: uy * 170 - rand(i + 1, 28.4) * 90, a: rand(i + 1, 7.7) * 3, spin: (rand(i + 1, 51.9) - 0.5) * 4,
   }));
 
@@ -211,87 +201,67 @@ export function startPull(o: {
     const gone = origin.y + s.y + h * 1.35 < 0;
     clip.style.visibility = gone ? "hidden" : "visible";
     if (!g) return;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, vw, vh);
-    g.lineCap = g.lineJoin = "round";
+    g.clearRect(0, 0, cols, rows);
     if (!gone) {
-      const size = clamp(w / 512, 0.75, 1.1);
       const start = pulling ? { x: from.x + ux * 700, y: from.y + uy * 700 } : from;
-      if (t < T.hit) strand(start, aim, t, (t / T.hit) ** 0.8, size);
+      if (t < T.hit) strand(start, aim, t, (t / T.hit) ** 0.8);
       else {
         const load = clamp((t - T.hit) / (T.tight - T.hit), 0, 1);
         net(1 - (1 - clamp((t - T.hit) / 0.12, 0, 1)) ** 3, load);
         const c = at(heart), knot = { x: c.x + ux * h * 0.2 * load, y: c.y + uy * h * 0.2 * load };
-        for (const b of bridle) {
-          const e = at({ x: heart.x + b.x, y: heart.y + b.y });
-          stroke(() => { g.moveTo(knot.x, knot.y); g.lineTo(e.x, e.y); }, 1.25, 0.9 * load);
-        }
-        strand(start, knot, t, 1, size);
+        if (load > 0.35) for (const b of bridle) line(knot, at({ x: heart.x + b.x, y: heart.y + b.y }));
+        strand(start, knot, t, 1);
       }
     }
     const b = t - (T.yank + 0.12); // threads that tore off and drift down
-    if (b > 0 && b < 1.4)
+    if (b > 0 && b < 1.1)
       for (const q of bits) {
-        const drag = (1 - Math.exp(-b * 3)) / 3, x = q.x + q.vx * drag, y = q.y + q.vy * drag + 70 * b * b, a = q.a + q.spin * drag, cx = Math.cos(a) * q.len, sy = Math.sin(a) * q.len;
-        stroke(() => { g.moveTo(x - cx / 2, y - sy / 2); g.quadraticCurveTo(x + sy * 0.3, y - cx * 0.3, x + cx / 2, y + sy / 2); }, 0.9, 0.65 * (1 - b / 1.4));
+        const drag = (1 - Math.exp(-b * 3)) / 3, x = q.x + q.vx * drag, y = q.y + q.vy * drag + 70 * b * b, a = q.a + q.spin * drag, long = q.len * (1 - b / 1.1), cx = Math.cos(a) * long, sy = Math.sin(a) * long;
+        curve({ x: x - cx / 2, y: y - sy / 2 }, { x: x + sy * 0.3, y: y - cx * 0.3 }, { x: x + cx / 2, y: y + sy / 2 });
       }
+    paint();
+  };
+
+  // ---------------------------------------------------------------- the hand
+  // The cuff sits at the top edge of the screen: the arm stays out of sight.
+  const glove = loadGlove(), pen = hand.getContext("2d");
+  const wave = (k: number) => {
+    if (!pen) return;
+    pen.clearRect(0, 0, GLOVE.w, GLOVE.h);
+    pen.drawImage(glove, (k % GLOVE.across) * GLOVE.w, Math.floor(k / GLOVE.across) * GLOVE.h, GLOVE.w, GLOVE.h, 0, 0, GLOVE.w, GLOVE.h);
   };
 
   // ---------------------------------------------------------------- the clock
-  let raf = 0, frame = 0, over = false, waving = false, paint: (() => void) | null = null, stall = 0, lastTime = -1;
+  let raf = 0, over = false, shown = -1, ready: boolean | null = null;
   const t0 = performance.now();
   const stop = () => {
     if (over) return;
     over = true;
     cancelAnimationFrame(raf);
-    if (frame) handVideo.cancelVideoFrameCallback(frame);
-    handVideo.pause();
     hand.style.display = "none";
     clip.style.transform = clip.style.visibility = "";
-    g?.clearRect(0, 0, vw, vh);
+    g?.clearRect(0, 0, cols, rows);
     o.done();
   };
-  const exact = typeof handVideo.requestVideoFrameCallback === "function";
-  const startWave = () => {
-    waving = true;
-    try {
-      if (handVideo.readyState >= 3) paint = handPainter(hand, handVideo);
-    } catch {}
-    if (!paint) return;
-    // Only the hand shows: the arm stays above the screen, the cuff sits at the top edge.
-    const size = Math.round(clamp(Math.min(vh * 0.66, vw * 1.15), 300, 620));
-    hand.width = hand.height = Math.min(900, Math.round(size * dpr));
-    Object.assign(hand.style, { left: `${Math.round((vw - size) / 2)}px`, top: `${Math.round(size * -0.36)}px`, width: `${size}px`, height: `${size}px`, display: "block" });
-    if (exact) {
-      const next = () => {
-        if (over) return;
-        frame = handVideo.requestVideoFrameCallback(next);
-        paint!();
-      };
-      frame = handVideo.requestVideoFrameCallback(next);
-    }
-    handVideo.currentTime = 0;
-    handVideo.play().catch(stop);
-  };
-  let left = T.fade; // only used when there is no hand to wait for
-  let before = t0;
   const tick = (now: number) => {
     if (over) return;
     raf = requestAnimationFrame(tick);
-    const t = Math.max(0, now - t0) / 1000, dt = (now - before) / 1000;
-    before = now;
+    const t = Math.max(0, now - t0) / 1000;
     if (t < 2.4) draw(t);
     if (t < T.wave) return;
-    if (!waving) startWave();
-    if (paint) {
-      if (!exact) paint();
-      left = (handVideo.duration || 3) - handVideo.currentTime;
-      stall = handVideo.currentTime === lastTime ? stall + dt : 0;
-      lastTime = handVideo.currentTime;
-      if (stall > 1.5) return stop(); // the video stopped loading: never trap the visitor
-    } else left -= dt;
+    if (ready === null) {
+      ready = glove.complete && glove.naturalWidth > 0 && !!pen; // no picture yet: close without the wave
+      if (ready) {
+        hand.width = GLOVE.w;
+        hand.height = GLOVE.h;
+        Object.assign(hand.style, { left: `${Math.round((vw - GLOVE.w * px) / 2 / px) * px}px`, top: "0px", width: `${GLOVE.w * px}px`, height: `${GLOVE.h * px}px`, display: "block" });
+      }
+    }
+    const left = T.wave + (ready ? GLOVE.frames / GLOVE.fps : T.fade) - t;
+    const k = Math.floor((t - T.wave) * GLOVE.fps);
+    if (ready && k !== shown && k < GLOVE.frames) wave((shown = k));
     backdrop.style.opacity = String(smooth(clamp(left / T.fade, 0, 1)));
-    if (left <= 0.02 || (paint && handVideo.ended)) stop();
+    if (left <= 0) stop();
   };
   raf = requestAnimationFrame(tick);
   return { stop };
